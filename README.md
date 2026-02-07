@@ -55,9 +55,9 @@ A 12-week intensive DevOps mentorship covering:
 
 ## Resources
 
-- [DRNA DevOps Program Page](https://drna-devops.djal.al/program)
-- [Weekly Curriculum](https://drna-devops.djal.al/curriculum)
-- [Badge Guide](https://drna-devops.djal.al/badges/guide)
+- [DRNA DevOps Program Page](https://labs.iximiuz.com/trainings/drna-devops-cohort-1-47472f5f)
+- [Weekly Curriculum](https://labs.iximiuz.com/courses)
+- [Badge Catalog](https://drna-badges.djal.al/catalog/)
 - [Slack Community](https://drna-devops.slack.com)
 
 ## Mentor
