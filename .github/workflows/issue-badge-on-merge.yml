@@ -1,0 +1,189 @@
+name: Issue Badge on Merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  issue_badge:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for mentor approval
+        id: approval
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REVIEWS=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews --jq '[.[] | select(.state == "APPROVED")] | length')
+          if [ "$REVIEWS" -eq 0 ]; then
+            echo "approved=false" >> $GITHUB_OUTPUT
+            echo "::warning::No mentor approval found - badge will not be issued"
+          else
+            echo "approved=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Block unapproved merge
+        if: steps.approval.outputs.approved == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: ${{ github.event.pull_request.number }},
+              body: `## ⚠️ Badge Not Issued\n\nThis PR was merged without mentor approval.\n\n**No badge has been issued.** Please contact your mentor to review your work and issue the badge manually if approved.\n\nFor future submissions, please wait for mentor approval before merging.`
+            });
+            core.setFailed('PR merged without mentor approval - badge issuance blocked');
+
+      - uses: actions/checkout@v4
+        if: steps.approval.outputs.approved == 'true'
+        with:
+          repository: 'drna-devops/badges'
+          token: ${{ secrets.BADGE_REPO_TOKEN }}
+
+      - name: Set up Python
+        if: steps.approval.outputs.approved == 'true'
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.approval.outputs.approved == 'true'
+        run: pip install Pillow PyYAML
+
+      - name: Extract submission info
+        if: steps.approval.outputs.approved == 'true'
+        id: info
+        run: |
+          TITLE="${{ github.event.pull_request.title }}"
+          WEEK=$(echo "$TITLE" | grep -oP 'Week \K\d+' || echo "unknown")
+          AUTHOR="${{ github.event.pull_request.user.login }}"
+          PR_URL="${{ github.event.pull_request.html_url }}"
+          REPO_NAME="${{ github.event.repository.name }}"
+          COHORT=$(echo "$REPO_NAME" | grep -oP '\d{4}-\d{2}$' || echo "unknown")
+
+          echo "week=${WEEK}" >> $GITHUB_OUTPUT
+          echo "student=${AUTHOR}" >> $GITHUB_OUTPUT
+          echo "evidence_url=${PR_URL}" >> $GITHUB_OUTPUT
+          echo "cohort=${COHORT}" >> $GITHUB_OUTPUT
+
+      - name: Map week to badge ID
+        if: steps.approval.outputs.approved == 'true'
+        id: badge
+        run: |
+          WEEK=${{ steps.info.outputs.week }}
+          BADGE_IDS=(
+            ""
+            "linux-git-fundamentals"
+            "python-automation"
+            "docker-containers"
+            "kubernetes-basics"
+            "ci-cd-pipelines"
+            "infrastructure-as-code"
+            "ansible-automation"
+            "advanced-gitops"
+            "observability-monitoring"
+            "intelligent-alerting"
+            "security-vault"
+            "capstone-project"
+            "ai-augmented-devops"
+          )
+
+          if [ "$WEEK" -ge 1 ] && [ "$WEEK" -le 13 ]; then
+            BADGE_ID=${BADGE_IDS[$WEEK]}
+          else
+            BADGE_ID="unknown"
+          fi
+
+          echo "badge_id=${BADGE_ID}" >> $GITHUB_OUTPUT
+
+      - name: Check if badge already exists
+        if: steps.approval.outputs.approved == 'true' && steps.info.outputs.week != 'unknown' && steps.info.outputs.cohort != 'unknown'
+        id: badge_check
+        run: |
+          # Generate badge_id using same algorithm as issue_badge.py
+          BADGE_ID=$(echo -n "${{ steps.info.outputs.student }}-${{ steps.info.outputs.week }}-${{ steps.info.outputs.cohort }}" | sha256sum | cut -c1-16)
+          BADGE_PATH="content/issued/${BADGE_ID}.json"
+          echo "generated_badge_id=${BADGE_ID}" >> $GITHUB_OUTPUT
+          if [ -f "$BADGE_PATH" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "::notice::Badge already exists at $BADGE_PATH (ID: $BADGE_ID) - skipping issuance"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Issue badge
+        if: steps.approval.outputs.approved == 'true' && steps.info.outputs.week != 'unknown' && steps.info.outputs.cohort != 'unknown' && steps.badge_check.outputs.exists == 'false'
+        env:
+          STUDENT_EMAILS: ${{ secrets.STUDENT_EMAILS }}
+        run: |
+          EMAIL=$(echo "$STUDENT_EMAILS" | jq -r '."${{ steps.info.outputs.student }}"')
+
+          if [ "$EMAIL" = "null" ] || [ -z "$EMAIL" ]; then
+            echo "Warning: No email found for student ${{ steps.info.outputs.student }}"
+            EMAIL="${{ steps.info.outputs.student }}@example.com"
+          fi
+
+          python scripts/issue_badge.py \
+            --student "${{ steps.info.outputs.student }}" \
+            --email "$EMAIL" \
+            --week "${{ steps.info.outputs.week }}" \
+            --cohort "${{ steps.info.outputs.cohort }}" \
+            --evidence "${{ steps.info.outputs.evidence_url }}"
+
+      - name: Commit and push badge
+        if: steps.approval.outputs.approved == 'true' && steps.info.outputs.week != 'unknown' && steps.info.outputs.cohort != 'unknown' && steps.badge_check.outputs.exists == 'false'
+        run: |
+          git config user.name "Derna DevOps Bot"
+          git config user.email "bot@drna-devops.org"
+          git add -A
+          # Only commit if there are changes (handles idempotent script skipping badge creation)
+          if git diff --staged --quiet; then
+            echo "No changes to commit (badge already existed)"
+          else
+            git commit -m "feat(badge): issue Week ${{ steps.info.outputs.week }} badge to ${{ steps.info.outputs.student }}"
+            git push origin main
+          fi
+
+      - name: Post badge URL to PR
+        if: steps.approval.outputs.approved == 'true' && steps.info.outputs.week != 'unknown' && steps.info.outputs.cohort != 'unknown'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const student = '${{ steps.info.outputs.student }}';
+            const week = '${{ steps.info.outputs.week }}';
+            const cohort = '${{ steps.info.outputs.cohort }}';
+            const badgeType = '${{ steps.badge.outputs.badge_id }}';
+            const badgeId = '${{ steps.badge_check.outputs.generated_badge_id }}';
+            const badgeExists = '${{ steps.badge_check.outputs.exists }}' === 'true';
+            const verifyUrl = `https://drna-badges.djal.al/verify/${badgeId}/`;
+
+            const body = badgeExists
+              ? `## 🎖️ Badge Already Issued\n\nYour Week ${week} badge was already issued previously.\n\n**Badge:** ${badgeType}\n**Verification URL:** ${verifyUrl}\n\nNo duplicate badge was created.`
+              : `## 🎖️ Badge Issued!\n\nCongratulations! Your Week ${week} badge is ready:\n\n**Badge:** ${badgeType}\n**Verification URL:** ${verifyUrl}\n\n### Next Steps:\n1. Download badge from verification page\n2. Add to LinkedIn (see guide: https://drna-badges.djal.al/linkedin-guide)\n3. Share with your network!\n\nGreat work this week! 🎉`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+
+      - name: Handle unknown week
+        if: steps.approval.outputs.approved == 'true' && (steps.info.outputs.week == 'unknown' || steps.info.outputs.cohort == 'unknown')
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `## ⚠️ Badge Issuance Skipped\n\nCould not determine which badge to issue. Please check that:\n\n1. Your PR title follows the format: \`Week [X]: ...\` (where X is 1-12)\n2. Your repository name ends with a cohort ID (e.g., \`username-2026-01\`)\n\nWeek detected: ${{ steps.info.outputs.week }}\nCohort detected: ${{ steps.info.outputs.cohort }}`
+            });
