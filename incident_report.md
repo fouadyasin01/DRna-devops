@@ -58,3 +58,51 @@ causing application health checks to fail.
 Application logs were written to local files while systemd logs were
 separate in journald. This fragmented observability and slowed diagnosis
 during the incident.
+
+------------------------------------------------------------------------
+
+## Resolution Steps
+
+1.  Identified database connection error in application logs.
+2.  Corrected DB hostname in `/etc/medicare/config.php`.
+3.  Restarted medicare service to apply changes.
+4.  Validated database connectivity and application health endpoint.
+5.  Standardized logging configuration via journald.
+6.  Corrected file and directory permissions to align with best
+    practices.
+
+------------------------------------------------------------------------
+
+## Prevention Recommendations
+
+1.  **Configuration Validation**
+    -   Implement startup validation to fail fast if DB connectivity
+        fails.
+2.  **Environment-Based Configuration**
+    -   Transition database configuration to environment variables or a
+        secrets management solution.
+    -   Avoid hardcoded credentials in static files.
+3.  **Centralized Logging**
+    -   Standardize logging through journald or a centralized log
+        aggregation system.
+    -   Ensure logs are searchable and monitored.
+4.  **Improved Monitoring**
+    -   Add proactive alerts for DB connection failures.
+    -   Separate liveness and readiness checks.
+5.  **Least Privilege Model**
+    -   Run service under a dedicated system user.
+    -   Apply minimal required permissions for configuration and logs.
+6.  **Architectural Improvements (System-Level Resilience)**
+    - Move toward a microservices-based architecture to decouple components and isolate failures.
+    - Avoid Single Points of Failure (SPOFs) by introducing redundancy for critical services such as the database
+    - Design the system so that configuration mistakes do not bring down the entire platform.
+    - Treat incidents as systemic weaknesses rather than human errors.
+    
+------------------------------------------------------------------------
+
+## Conclusion
+
+The outage was triggered by a configuration error but exposed weaknesses
+in configuration validation, logging architecture, and operational
+safeguards. Corrective and preventive measures have been implemented to
+reduce recurrence risk and improve system resilience.
