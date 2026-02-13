@@ -34,3 +34,27 @@
 -   **03:32 AM** -- Restarted service.
 -   **03:34 AM** -- Health check returned 200 OK.
 -   **03:35 AM** -- Portal functionality restored.
+
+------------------------------------------------------------------------
+
+## Root Causes
+
+### Root Cause 1 -- Incorrect Database Hostname
+
+An invalid database hostname (`wrong-hostname.internal`) was configured
+in `/etc/medicare/config.php`, preventing database connectivity and
+causing application health checks to fail.
+
+### Root Cause 2 -- Weak Configuration & Permission Model
+
+-   Application relied on a static configuration file instead of
+    environment-based configuration.
+-   Sensitive credentials were stored directly in a config file.
+-   File permissions were inconsistent and required correction (config
+    file updated to 640; log directory updated to 755).
+
+### Root Cause 3 -- Lack of Centralized Logging
+
+Application logs were written to local files while systemd logs were
+separate in journald. This fragmented observability and slowed diagnosis
+during the incident.
