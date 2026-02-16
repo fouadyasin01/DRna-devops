@@ -62,6 +62,9 @@ jobs:
         run: |
           TITLE="${{ github.event.pull_request.title }}"
           WEEK=$(echo "$TITLE" | grep -oP 'Week \K\d+' || echo "unknown")
+          # Strip leading zeros so badge ID hash matches Python's int conversion
+          WEEK=$(echo "$WEEK" | sed 's/^0*//' )
+          WEEK=${WEEK:-0}
           AUTHOR="${{ github.event.pull_request.user.login }}"
           PR_URL="${{ github.event.pull_request.html_url }}"
           REPO_NAME="${{ github.event.repository.name }}"
@@ -185,5 +188,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `## ⚠️ Badge Issuance Skipped\n\nCould not determine which badge to issue. Please check that:\n\n1. Your PR title follows the format: \`Week [X]: ...\` (where X is 1-12)\n2. Your repository name ends with a cohort ID (e.g., \`username-2026-01\`)\n\nWeek detected: ${{ steps.info.outputs.week }}\nCohort detected: ${{ steps.info.outputs.cohort }}`
+              body: `## ⚠️ Badge Issuance Skipped\n\nCould not determine which badge to issue. Please check that:\n\n1. Your PR title follows the format: \`Week [X]: ...\` (where X is 1-13)\n2. Your repository name ends with a cohort ID (e.g., \`username-2026-01\`)\n\nWeek detected: ${{ steps.info.outputs.week }}\nCohort detected: ${{ steps.info.outputs.cohort }}`
             });
