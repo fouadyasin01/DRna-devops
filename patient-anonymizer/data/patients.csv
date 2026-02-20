@@ -1,0 +1,6 @@
+patient_id,name,ssn,address,phone,diagnosis,status
+1,John Doe,123-45-6789,123 Main St,555-1234,Diabetes,active
+2,Jane Smith,987-65-4321,456 Elm St,555-5678,Asthma,active
+3,John Doe,123-45-6789,123 Main St,555-1234,Hypertension,active
+4,Emily Davis,555-66-7777,789 Oak Ave,555-9999,Allergy,discharged
+
