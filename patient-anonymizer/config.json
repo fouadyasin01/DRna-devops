@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "name": { "action": "hash" },
+    "ssn": { "action": "hash" },
+    "address": { "action": "hash" },
+    "phone": { "action": "hash" }
+  }
+}
+
