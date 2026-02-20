@@ -181,11 +181,11 @@ The project maintains over **80% test coverage**.
 
 ### Overall Coverage
 
-
+![cov](https://github.com/user-attachments/assets/4b4f7c38-8489-4164-a74a-49e1e0088bd0)
 
 ### Function-Level Coverage
 
-
+![cov-fun](https://github.com/user-attachments/assets/64f49c7d-195f-4d37-9727-72e700b0b8d8)
 
 You can generate these reports locally using:
 
