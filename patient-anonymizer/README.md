@@ -123,11 +123,11 @@ The project maintains over **80% test coverage**.
 
 ### Overall Coverage
 
-
+![Screenshot_20-2-2026_141820_wsl localhost](https://github.com/user-attachments/assets/c20e5c1d-633b-47e2-bedc-e0e69115e0ce)
 
 ### Function-Level Coverage
 
-
+![Screenshot_20-2-2026_141848_wsl localhost](https://github.com/user-attachments/assets/0910c5f9-23cd-4375-aa99-7b3c7449e78d)
 
 You can generate these reports locally using:
 
