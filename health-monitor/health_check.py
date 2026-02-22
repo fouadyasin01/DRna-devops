@@ -12,15 +12,30 @@ import pymysql
 # --------------------------
 # Logging Configuration
 # --------------------------
-def setup_logging(log_file):
+def setup_logging():
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(levelname)s - %(message)s",
         handlers=[
-            logging.FileHandler(log_file),
+            logging.FileHandler("health_check.log"),
             logging.StreamHandler()
         ]
     )
+
+# --------------------------
+# State Management
+# --------------------------
+def read_previous_state():
+    try:
+        with open("/opt/health-check/state.txt", "r") as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return "UNKNOWN"
+
+
+def write_current_state(state):
+    with open("/opt/health-check/state.txt", "w") as f:
+        f.write(state)
 
 
 # --------------------------
@@ -55,6 +70,25 @@ def send_alert(config, failures):
         logging.error("Failed to send alert: %s", e)
 
 
+
+def send_recovery_alert(config):
+    alert_cfg = config.get("alerting", {})
+    if not alert_cfg.get("enabled", False):
+        return
+
+    webhook = alert_cfg.get("webhook_url")
+    if not webhook:
+        return
+
+    payload = {
+        "content": "Health Check RECOVERED ✅"
+    }
+
+    try:
+        requests.post(webhook, json=payload, timeout=5)
+        logging.info("Recovery alert sent")
+    except Exception as e:
+        logging.error("Failed to send recovery alert: %s", e)
 
 # --------------------------
 # HTTP Check
@@ -118,10 +152,10 @@ def run_with_retry(func, retries, delay):
 # --------------------------
 # Main
 # --------------------------
-def main(args):
-    
-    setup_logging(args.log)
-    with open(args.config) as f:
+def main(config_file):
+    setup_logging()
+
+    with open(config_file) as f:
         config = yaml.safe_load(f)
 
     retries = config.get("retries", 1)
@@ -162,10 +196,23 @@ def main(args):
         if not success:
             overall_status = False
             failures.append(f"Database - {message}")
+    
+    current_state = "OK" if overall_status else "FAIL"
+    previous_state = read_previous_state()
+    write_current_state(current_state)
+   
+    logging.info("Previous state: %s | Current state: %s",
+             previous_state, current_state)
 
+    # Alert only on state change
+    if previous_state != current_state:
+        if previous_state == "OK":
+            send_alert(config, failures)
+        else:
+            send_recovery_alert(config)
     # Send alert if needed
-    if not overall_status:
-        send_alert(config, failures)
+    #if not overall_status:
+    #    send_alert(config, failures)
 
     sys.exit(0 if overall_status else 1)
 
@@ -173,8 +220,7 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Health Check Monitor")
     parser.add_argument("--config", required=True, help="Path to config YAML")
-    parser.add_argument("--log", default="health_check.log", help="Log file path (default: health_check.log)")
     args = parser.parse_args()
 
-    main(args)
- 
+    main(args.config)
+
