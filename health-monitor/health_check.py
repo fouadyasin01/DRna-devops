@@ -24,6 +24,39 @@ def setup_logging(log_file):
 
 
 # --------------------------
+# Alerting (Discord)
+# --------------------------
+def send_alert(config, failures):
+    alert_cfg = config.get("alerting", {})
+
+    if not alert_cfg.get("enabled", False):
+        return
+
+    webhook = alert_cfg.get("webhook_url")
+    if not webhook:
+        logging.warning("Alerting enabled but no webhook_url provided")
+        return
+
+    if not failures:
+        return
+
+    message_lines = ["Health Check FAILED"]
+    for item in failures:
+        message_lines.append(f"- {item}")
+
+    payload = {
+        "content": "\n".join(message_lines)
+    }
+
+    try:
+        requests.post(webhook, json=payload, timeout=5)
+        logging.info("Alert sent to Discord")
+    except Exception as e:
+        logging.error("Failed to send alert: %s", e)
+
+
+
+# --------------------------
 # HTTP Check
 # --------------------------
 def check_http(endpoint):
@@ -86,9 +119,8 @@ def run_with_retry(func, retries, delay):
 # Main
 # --------------------------
 def main(args):
-
-    setup_logging(args.log)
     
+    setup_logging(args.log)
     with open(args.config) as f:
         config = yaml.safe_load(f)
 
@@ -96,6 +128,7 @@ def main(args):
     delay = config.get("retry_delay", 1)
 
     overall_status = True
+    failures = []
 
     # HTTP Checks
     for endpoint in config.get("http_endpoints", []):
@@ -112,6 +145,7 @@ def main(args):
 
         if not success:
             overall_status = False
+            failures.append(f"HTTP [{endpoint['name']}] - {message}")
 
     # Database Check
     if "database" in config:
@@ -127,6 +161,11 @@ def main(args):
 
         if not success:
             overall_status = False
+            failures.append(f"Database - {message}")
+
+    # Send alert if needed
+    if not overall_status:
+        send_alert(config, failures)
 
     sys.exit(0 if overall_status else 1)
 
@@ -138,4 +177,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     main(args)
-
+ 

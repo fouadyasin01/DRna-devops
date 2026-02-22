@@ -5,12 +5,18 @@ http_endpoints:
     response_time_threshold: 2
 
 database:
+  # example data
   type: mysql
   host: localhost
   port: 3306
   user: root
   password: password
   database: openemr
+
+alerting:
+  enabled: true
+  platform: discord
+  webhook_url: "your Dicord webhook url here"
 
 retries: 3
 retry_delay: 2
