@@ -1,0 +1,16 @@
+http_endpoints:
+  - name: OpenEMR
+    url: http://localhost:8080/health
+    timeout: 5
+    response_time_threshold: 2
+
+database:
+  type: mysql
+  host: localhost
+  port: 3306
+  user: root
+  password: password
+  database: openemr
+
+retries: 3
+retry_delay: 2
