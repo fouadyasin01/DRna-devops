@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-reporter"
+version = "0.1.0"
+description = "CLI tool for generating incident reports from log files"
+authors = [{ name = "Fouad Yasin" }]
+readme = "README.md"
+requires-python = ">=3.8"
+
+dependencies = []
+
+[project.scripts]
+incident-reporter = "incident_reporter.cli:main"
