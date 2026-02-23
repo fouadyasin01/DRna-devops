@@ -179,15 +179,15 @@ Scenario executed:
 
 ### Service Status (Failure)
 
-service-status-db-failure.png
+<img width="956" height="317" alt="service-status-db-failure" src="https://github.com/user-attachments/assets/84f58ec3-a2ac-42e5-83ec-4231f10f45ad" />
 
 ### Journal Logs (Failure)
 
-journalctl-db-failure.png
+<img width="947" height="445" alt="journalctl-db-failure" src="https://github.com/user-attachments/assets/7e832c0d-8eee-49f1-b876-4b2bfdb60578" />
 
 ### Discord Alert (Failure)
 
-db-check-failure-alert.png
+<img width="470" height="104" alt="db-check-failure-alert" src="https://github.com/user-attachments/assets/7e5d7149-646d-44ba-ab77-4440ae55f9a1" />
 
 ------------------------------------------------------------------------
 
@@ -215,15 +215,15 @@ Result:
 
 ### Service Status (Recovery)
 
-after-commenting-out-db-config.png
+<img width="948" height="253" alt="after-commenting-out-db-config" src="https://github.com/user-attachments/assets/01f3266c-0b10-4a49-a3d5-0d636b1c8abf" />
 
 ### Journal Logs (Recovery)
 
-journalctl-health-check-recovered.png
+<img width="958" height="233" alt="journalctl-health-check-recovered" src="https://github.com/user-attachments/assets/8408eb60-68e3-4ca1-a0f5-eba3cabbab16" />
 
 ### Discord Alert (Recovery)
 
-health-check-recovered.png
+<img width="476" height="152" alt="health-check-recovered1" src="https://github.com/user-attachments/assets/0b790b64-9d7c-4df3-ac71-8b675bca2865" />
 
 ------------------------------------------------------------------------
 
