@@ -48,33 +48,16 @@ State is persisted locally to prevent alert fatigue.
 
 ------------------------------------------------------------------------
 
-## Configuration
+## Configuration Management
 
-Example configuration (`config.yaml`):
+All monitoring behavior is controlled through `config.yaml`.
 
-``` yaml
-http_endpoints:
-  - name: OpenEMR
-    url: http://localhost:8080/health
-    timeout: 5
-    response_time_threshold: 2
+The configuration file defines:
 
-database:
-  type: mysql
-  host: localhost
-  port: 3306
-  user: root
-  password: password
-  database: openemr
-
-alerting:
-  enabled: true
-  platform: discord
-  webhook_url: "YOUR_WEBHOOK_URL"
-
-retries: 3
-retry_delay: 2
-```
+- HTTP endpoints to monitor
+- Optional database connectivity checks
+- Alerting settings
+- Retry behavior
 
 ------------------------------------------------------------------------
 
@@ -136,34 +119,6 @@ Timer:
 
 -   Runs every 60 seconds
 -   Automatically triggers the service
-
-------------------------------------------------------------------------
-
-## Service Management
-
-Start service manually:
-
-``` bash
-sudo systemctl start health-check.service
-```
-
-Check service status:
-
-``` bash
-sudo systemctl status health-check.service
-```
-
-View logs:
-
-``` bash
-sudo journalctl -u health-check.service -n 50 --no-pager
-```
-
-List timers:
-
-``` bash
-systemctl list-timers --all | grep health-check
-```
 
 ------------------------------------------------------------------------
 
