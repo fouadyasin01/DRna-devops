@@ -84,17 +84,24 @@ State file location:
 
     /opt/health-check/state.txt
 
-Alert transition matrix:
+## Stateful Alert Logic
 
-  Previous State   Current State   Action
-  ---------------- --------------- ---------------------
-  OK               FAIL            Send failure alert
-  FAIL             FAIL            No alert
-  FAIL             OK              Send recovery alert
-  OK               OK              No alert
+**State file location:**
+
+    /opt/health-check/state.txt
+
+### Alert Transition Matrix
+
+| Previous State | Current State | Action              |
+|----------------|---------------|---------------------|
+| OK             | FAIL          | Send failure alert  |
+| FAIL           | FAIL          | No alert            |
+| FAIL           | OK            | Send recovery alert |
+| OK             | OK            | No alert            |
 
 This prevents duplicate alerts and ensures notifications are sent only
 when the system state changes.
+
 
 ------------------------------------------------------------------------
 
