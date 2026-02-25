@@ -1,0 +1,5 @@
+patient_id,name,ssn,address,phone,diagnosis,status
+1,6cea57c2fb6cbc2a,01a54629efb95228,948595bd0490ff95,24886b1e9942f612,Diabetes,active
+2,a2dd3acadb1c9dcd,ecdbc061a36dd649,9da203103d3e48f9,a98b1c4fa2e2a2b5,Asthma,active
+3,6cea57c2fb6cbc2a,01a54629efb95228,948595bd0490ff95,24886b1e9942f612,Hypertension,active
+4,6a08f0a5bae3a5dd,8209e227ed84ab74,2bab721d39c200d8,c0a7dae4fa2ff7ff,Allergy,discharged
