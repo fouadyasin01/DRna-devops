@@ -111,18 +111,18 @@ curl http://localhost:5000/
 
 ### 1️ Successful Image Build
 
--------
+![Screenshot_27-2-2026_151930_labs iximiuz com](https://github.com/user-attachments/assets/70f51b87-79d4-47db-a5b6-577fbca6fd74)
 
 ------------------------------------------------------------------------
 
 ### 2️⃣ Running Container (Status: Up)
 
-![Docker PS]
+![Screenshot_27-2-2026_153122_labs iximiuz com](https://github.com/user-attachments/assets/075faa1a-50be-432a-9e51-5177a5423bc7)
 
 ------------------------------------------------------------------------
 
 ### 3️⃣ Application Running
 
-![Application Running]
+![Screenshot_27-2-2026_153231_labs iximiuz com](https://github.com/user-attachments/assets/62f98d71-e94d-4150-9e23-b0cf516cfe9a)
 
 ------------------------------------------------------------------------
