@@ -91,13 +91,13 @@ Location:
 - Optimized build context using `.dockerignore`  
 - Python runtime optimizations:
 
-```dockerfile
-ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
-```
+        ```dockerfile
+        ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
+        ```
 
----
+------
 
-## Health Monitoring
+### Health Monitoring
 
 Docker HEALTHCHECK ensures continuous availability monitoring:
 
@@ -127,13 +127,11 @@ The multi-stage build prevented pip installation layers from inflating the runti
 
 ###  Before Optimization (Single-Stage Build)
 
-
+![before-optimization](https://github.com/user-attachments/assets/3cbd20f2-af6c-4d6a-b014-e997124da214)
 
 ###  After Optimization (Multi-Stage Build)
 
-
-
-These screenshots should show the `docker images` output highlighting the size difference.
+![after-opt](https://github.com/user-attachments/assets/dbd0eb77-7faf-4a98-9b82-a7ec717ffd60)
 
 ---
 
@@ -146,8 +144,7 @@ These screenshots should show the `docker images` output highlighting the size d
 - Smaller deployment footprint  
 - Production-ready configuration  
 
----
-
+------
 ## Outcome
 
 The final container:
