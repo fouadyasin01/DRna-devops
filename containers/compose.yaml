@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.optimized
+    container_name: medicare-app
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: medicare
+      DB_USER: medicare
+      DB_PASS: medicare123
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    container_name: medicare-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: medicare
+      MYSQL_USER: medicare
+      MYSQL_PASSWORD: medicare123
+    volumes:
+      - ./init-db:/docker-entrypoint-initdb.d
