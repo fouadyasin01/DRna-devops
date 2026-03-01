@@ -1,17 +1,25 @@
+
 #!/usr/bin/env python3
 """MediCare+ Patient Portal - Flask Application"""
+
 import os
 import time
 from flask import Flask, jsonify
+from dotenv import load_dotenv
+
+# Load variables from .env (for local development)
+load_dotenv()
 
 app = Flask(__name__)
 
-# Database configuration from environment
-DB_HOST = os.environ.get("DB_HOST", "localhost")
-DB_PORT = os.environ.get("DB_PORT", "3306")
-DB_NAME = os.environ.get("DB_NAME", "medicare")
-DB_USER = os.environ.get("DB_USER", "medicare")
-DB_PASS = os.environ.get("DB_PASS", "medicare123")
+# Database configuration (aligned with MySQL environment variables)
+DB_HOST = os.environ["DB_HOST"] 
+DB_PORT = os.environ["DB_PORT"]
+
+DB_NAME = os.environ["MYSQL_DATABASE"]
+DB_USER = os.environ["MYSQL_USER"]
+DB_PASS = os.environ["MYSQL_PASSWORD"]
+
 
 def get_db_connection():
     """Attempt to connect to MySQL database"""
