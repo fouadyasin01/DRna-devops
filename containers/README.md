@@ -1,127 +1,120 @@
-# Containerization (Medicare App)
+# Containerization --- Medicare App
 
-#  Overview
+## Overview
 
-This project focuses on containerizing the Medicare (OpenEMR) application and progressively enhancing the setup using Docker best practices.
+This project demonstrates production-grade containerization of the
+Medicare (OpenEMR) application using Docker and Docker Compose.
 
-The implementation covers:
+The implementation includes:
 
-- Creating a functional Dockerfile  
-- Optimizing the image using multi-stage builds and layer caching  
-- Orchestrating multiple services with Docker Compose  
-- Configuring persistent storage and secure networking  
-- Demonstrating portability across different environments  
+-   Multi-stage Docker build optimization
+-   Image size reduction (\~41%)
+-   Digest-pinned base images (deterministic builds)
+-   Non-root container execution
+-   Gunicorn production server
+-   Docker HEALTHCHECK
+-   Multi-container orchestration (App + MySQL)
+-   Named volume for persistent database storage
+-   Custom bridge network for service isolation
+-   Runtime configuration via `.env`
 
-Through this process, the project applies key containerization principles including image immutability, environment consistency, reproducible deployments, and production-grade reliability in a healthcare context.
+The objective is to apply container best practices including
+immutability, security, reproducibility, and environment consistency.
 
----
+------------------------------------------------------------------------
 
+## Project Structure
+
+    containers/
+    ├── Dockerfile              # Initial single-stage container build
+    ├── Dockerfile.optimized    # Production-ready multi-stage build
+    ├── compose.yaml            # Multi-container orchestration (App + MySQL)
+    ├── app.py                  # Flask application source code
+    ├── requirements.txt        # Python dependencies
+    ├── README.md               # Containerization documentation
+
+------------------------------------------------------------------------
+# Environment Configuration
+
+The application uses environment variables for database connectivity.
+
+## Standalone Execution (docker run)
+
+No `.env` file is required.\
+`DB_HOST` defaults to `localhost`, allowing local testing without a
+database container.
+
+## Docker Compose Execution
+
+A `.env` file is required when using Docker Compose.
+
+``` env
+MYSQL_ROOT_PASSWORD=<your_root_password>
+MYSQL_DATABASE=<database_name>
+MYSQL_USER=<database_user>
+MYSQL_PASSWORD=<database_password>
+DB_HOST=db
+DB_PORT=3306
+```
+
+-   Do **NOT** commit `.env` to version control.
+-   Add `.env` to `.gitignore`.
+-   `DB_HOST` must be set to `db` (Compose service name).
+
+------------------------------------------------------------------------
 # Initial Containerization
 
 ## Dockerfile
 
-Location:
-
+Location:  
 `containers/Dockerfile`
 
-Single-stage build based on `python:3.11-slim`.
+The initial implementation used a single-stage Docker build based on `python:3.11-slim`.
 
-### Build
+This version focused on:
 
-```bash
-docker build -t medicare-app .
-```
+- Packaging the Flask application into a container
+- Installing dependencies via `requirements.txt`
+- Exposing port 5000
+- Running the application using the Python development server
 
-### Run
+This stage established a working containerized version of the application before applying production optimizations.
 
-```bash
-docker run -d -p 5000:5000 medicare-app
-```
-
-Verify:
-
-```bash
-docker ps
-```
-
-Test:
-
-```bash
-curl http://localhost:5000/
-```
-
----
-
-## Execution Evidence
-
-### 1️ Successful Image Build
-
-![Screenshot_27-2-2026_151930_labs iximiuz com](https://github.com/user-attachments/assets/70f51b87-79d4-47db-a5b6-577fbca6fd74)
-
----
-
-### 2️ Running Container (Status: Up)
-
-![Screenshot_27-2-2026_153122_labs iximiuz com](https://github.com/user-attachments/assets/075faa1a-50be-432a-9e51-5177a5423bc7)
-
----
-
-### 3️ Application Running
-
-![Screenshot_27-2-2026_153231_labs iximiuz com](https://github.com/user-attachments/assets/62f98d71-e94d-4150-9e23-b0cf516cfe9a)
-
----
-
-# Production Optimization
+#  Production Docker Image
 
 ## Optimized Dockerfile
 
 Location:
 
-`containers/Dockerfile.optimized`
+containers/Dockerfile.optimized
 
 ### Key Improvements
 
-- Multi-stage build (Alpine build stage / Slim runtime stage)  
-- Dependency installation isolated from runtime  
-- Layer caching via `requirements.txt`  
-- Non-root execution (`appuser`)  
-- Production-ready WSGI server using Gunicorn  
-- Docker HEALTHCHECK  
-- Optimized build context using `.dockerignore`  
-- Python runtime optimizations:
-
-        ```dockerfile
-        ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
-        ```
-
-------
-
-### Health Monitoring
-
-Docker HEALTHCHECK ensures continuous availability monitoring:
-
+- Alpine builder image for lightweight dependency installation  
+- Slim runtime image for stability and reduced attack surface  
+- Digest-pinned base images for deterministic builds  
+- Clear separation of build and runtime responsibilities  
+- Non-root execution (`appuser`) for improved security  
+- Gunicorn replacing Flask dev server for production readiness  
+- HEALTHCHECK for runtime availability validation  
+- Optimized Python runtime configuration:
 ```dockerfile
-HEALTHCHECK --interval=30s --timeout=5s --retries=3   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/')" || exit 1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 ```
+------------------------------------------------------------------------
 
-> **Note:** The application does not expose a dedicated `/health` endpoint.  
-> For this reason, the root (`/`) endpoint is used to verify application availability.  
-> In a production environment, it is recommended to implement a lightweight `/health` or `/healthz` endpoint.
+## Image Size Comparison
 
----
+| Version | Dockerfile Used | Image Size |
+|----------|------------------|------------|
+| Initial Build | `containers/Dockerfile` | 84.9 MB |
+| Optimized Build | `containers/Dockerfile.optimized` | 49.5 MB |
+| **Reduction** | — | **~41%** |
 
-##  Image Size Comparison
+The multi-stage build strategy significantly reduced the final image size by isolating dependency installation in the builder stage and preventing unnecessary layers from inflating the runtime image.
 
-| Version | Image Size |
-|----------|------------|
-| Initial Build | 84.9 MB |
-| Optimized Build | 49.5 MB |
-| **Reduction** | **~41%** |
-
-The multi-stage build prevented pip installation layers from inflating the runtime image, resulting in significant size reduction.
-
----
+------------------------------------------------------------------------
 
 ##  Before & After Optimization Evidence
 
@@ -133,24 +126,157 @@ The multi-stage build prevented pip installation layers from inflating the runti
 
 ![after-opt](https://github.com/user-attachments/assets/dbd0eb77-7faf-4a98-9b82-a7ec717ffd60)
 
----
+------------------------------------------------------------------------
 
-## Security & Performance Enhancements
+#  Image Build Evidence
 
-- Non-root execution  
-- Minimal runtime image  
-- Discarded build layers  
-- Real-time logging output  
-- Smaller deployment footprint  
-- Production-ready configuration  
+Build command:
 
-------
-## Outcome
+``` bash
+docker build -t medicare-app -f Dockerfile.optimized .
+```
 
-The final container:
+Verification:
+``` bash
+docker images
+```
+Add Screenshot: Image Successfully Built ----------->
 
-- Reduced image size by over 40%  
-- Improved security posture  
-- Improved build efficiency  
-- Improved runtime reliability  
-- Demonstrates production-grade containerization practices  
+------------------------------------------------------------------------
+
+#  Running Container Evidence
+
+Start container:
+
+``` bash
+docker run -d -p 5000:5000 medicare-app
+```
+
+Verification:
+
+``` bash
+docker ps
+```
+
+Running Application:
+
+``` bash
+curl http://localhost:5000/
+```
+
+\Add Screenshot: Container Running ----------->>
+
+------------------------------------------------------------------------
+
+# Multi-Container Setup (Docker Compose)
+
+Location:
+
+containers/compose.yaml
+
+### Application Service
+
+-   Built from optimized Dockerfile
+-   Exposes port 5000
+-   Reads configuration from `.env`
+-   Connected to custom network
+
+### Database Service
+
+-   MySQL 8.0
+-   Initialized via `init-db/`
+-   Uses named volume
+-   Connected to custom network
+
+------------------------------------------------------------------------
+
+#  Persistence (Named Volume)
+
+Named volume:
+
+volumes: mysql-data:
+
+Mounted to:
+
+/var/lib/mysql
+
+Ensures:
+
+-   Data survives container restarts
+-   Containers can be recreated without data loss
+-   Storage lifecycle decoupled from app lifecycle
+
+------------------------------------------------------------------------
+
+#  Custom Network
+
+networks: medicare-network: driver: bridge
+
+Benefits:
+
+-   Service isolation
+-   Internal DNS resolution (`db` hostname)
+-   Secure inter-container communication
+-   Database not exposed to host
+
+------------------------------------------------------------------------
+
+# Health Monitoring
+
+Docker HEALTHCHECK:
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD python -c
+"import urllib.request;
+urllib.request.urlopen('http://localhost:5000/health')" \|\| exit 1
+
+The `/health` endpoint validates:
+
+-   Application availability
+-   Database connectivity
+
+------------------------------------------------------------------------
+
+## Compose Deployment
+
+Add Screenshot: docker compose up ----------->
+
+------------------------------------------------------------------------
+
+## Data Persistence Test
+
+1.  Insert test record\
+2.  Stop containers\
+3.  Restart containers\
+4.  Verify record still exists
+
+Add Screenshot: Persistence Proof ------->
+
+------------------------------------------------------------------------
+
+## Network Inspection
+
+Screenshot: docker network inspect medicare-network ------>
+
+------------------------------------------------------------------------
+
+# Security & Production Characteristics
+
+-   Digest-pinned base images
+-   Non-root container execution
+-   Runtime secret injection
+-   Persistent database storage
+-   Network isolation
+-   Reduced attack surface
+-   Reproducible builds
+
+------------------------------------------------------------------------
+
+#  Outcome
+
+The final architecture:
+
+-   Runs consistently across environments\
+-   Reduces image size by over 40%\
+-   Ensures database persistence\
+-   Secures container networking\
+-   Demonstrates production-grade containerization practices

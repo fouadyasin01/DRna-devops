@@ -13,12 +13,12 @@ load_dotenv()
 app = Flask(__name__)
 
 # Database configuration (aligned with MySQL environment variables)
-DB_HOST = os.environ["DB_HOST"] 
-DB_PORT = os.environ["DB_PORT"]
+DB_HOST = os.environ.get("DB_HOST", "localhost")
+DB_PORT = os.environ.get("DB_PORT", "3306")
 
-DB_NAME = os.environ["MYSQL_DATABASE"]
-DB_USER = os.environ["MYSQL_USER"]
-DB_PASS = os.environ["MYSQL_PASSWORD"]
+DB_NAME = os.environ.get("MYSQL_DATABASE")
+DB_USER = os.environ.get("MYSQL_USER")
+DB_PASS = os.environ.get("MYSQL_PASSWORD")
 
 
 def get_db_connection():
