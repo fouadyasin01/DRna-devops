@@ -240,13 +240,15 @@ The `/health` endpoint validates:
 <img width="580" height="440" alt="docker-compose-up-1" src="https://github.com/user-attachments/assets/742b74f8-de04-489d-ab52-124e38fd019e" />
 
 ------------------------------------------------------------------------
-
 ## Data Persistence Test
 
-1.  Insert test record\
-2.  Stop containers\
-3.  Restart containers\
-4.  Verify record still exists
+1. Load environment variables into the current shell session  
+2. Log in to the MySQL container  
+3. Insert a test record into the `patients` table  
+4. Stop the containers  
+5. Restart the containers  
+6. Log back into the MySQL container  
+7. Verify that the record still exists
 
 ![testing db-persis 1](https://github.com/user-attachments/assets/49187890-6353-4dc3-8aa8-cc6a4527601a)
 
