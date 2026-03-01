@@ -140,7 +140,8 @@ Verification:
 ``` bash
 docker images
 ```
-Add Screenshot: Image Successfully Built ----------->
+
+![docker-images](https://github.com/user-attachments/assets/08000585-593e-40b1-9fb1-748304a816ee)
 
 ------------------------------------------------------------------------
 
@@ -149,22 +150,20 @@ Add Screenshot: Image Successfully Built ----------->
 Start container:
 
 ``` bash
-docker run -d -p 5000:5000 medicare-app
+docker run -d --name medicare-app -p 5000:5000 medicare-app
 ```
-
 Verification:
 
 ``` bash
 docker ps
 ```
-
 Running Application:
 
 ``` bash
 curl http://localhost:5000/
 ```
 
-\Add Screenshot: Container Running ----------->>
+![medicare-app](https://github.com/user-attachments/assets/9e10341d-cea6-47c2-9822-b68a73cf1261)
 
 ------------------------------------------------------------------------
 
@@ -238,7 +237,7 @@ The `/health` endpoint validates:
 
 ## Compose Deployment
 
-Add Screenshot: docker compose up ----------->
+<img width="580" height="440" alt="docker-compose-up-1" src="https://github.com/user-attachments/assets/742b74f8-de04-489d-ab52-124e38fd019e" />
 
 ------------------------------------------------------------------------
 
@@ -249,7 +248,9 @@ Add Screenshot: docker compose up ----------->
 3.  Restart containers\
 4.  Verify record still exists
 
-Add Screenshot: Persistence Proof ------->
+![testing db-persis 1](https://github.com/user-attachments/assets/49187890-6353-4dc3-8aa8-cc6a4527601a)
+
+![docker db persist 2](https://github.com/user-attachments/assets/95b26111-5e51-4cee-89c9-a73b9aaca4da)
 
 ------------------------------------------------------------------------
 
