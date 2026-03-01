@@ -200,7 +200,6 @@ Mounted to:
 /var/lib/mysql
 
 Ensures:
-
 -   Data survives container restarts
 -   Containers can be recreated without data loss
 -   Storage lifecycle decoupled from app lifecycle
@@ -212,7 +211,6 @@ Ensures:
 networks: medicare-network: driver: bridge
 
 Benefits:
-
 -   Service isolation
 -   Internal DNS resolution (`db` hostname)
 -   Secure inter-container communication
@@ -258,7 +256,7 @@ The `/health` endpoint validates:
 
 ## Network Inspection
 
-Screenshot: docker network inspect medicare-network ------>
+![netwrok](https://github.com/user-attachments/assets/1b7b5128-af6b-4d3b-98f4-1a2ee4bf6ce1)
 
 ------------------------------------------------------------------------
 
