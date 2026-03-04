@@ -1,10 +1,9 @@
-
 #!/usr/bin/env python3
 """MediCare+ Patient Portal - Flask Application"""
 
 import os
-import time
-from flask import Flask, jsonify
+import requests
+from flask import Flask, jsonify, request
 from dotenv import load_dotenv
 
 # Load variables from .env (for local development)
@@ -20,6 +19,12 @@ DB_NAME = os.environ.get("MYSQL_DATABASE")
 DB_USER = os.environ.get("MYSQL_USER")
 DB_PASS = os.environ.get("MYSQL_PASSWORD")
 
+# Messaging service URL (Docker service name)
+MESSAGING_SERVICE_URL = os.environ.get(
+    "MESSAGING_SERVICE_URL",
+    "http://messaging-service:5001"
+)
+
 
 def get_db_connection():
     """Attempt to connect to MySQL database"""
@@ -34,8 +39,9 @@ def get_db_connection():
             connection_timeout=5
         )
         return conn
-    except Exception as e:
+    except Exception:
         return None
+
 
 @app.route("/")
 def index():
@@ -45,6 +51,7 @@ def index():
         "status": "running"
     })
 
+
 @app.route("/health")
 def health():
     db_status = "healthy" if get_db_connection() else "unhealthy"
@@ -53,6 +60,7 @@ def health():
         "database": db_status,
         "service": "medicare-portal"
     })
+
 
 @app.route("/patients")
 def patients():
@@ -69,6 +77,40 @@ def patients():
         return jsonify({"patients": rows, "total": len(rows)})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+# ----------------------------
+# Messaging Integration
+# ----------------------------
+
+@app.route("/messages", methods=["POST"])
+def send_message():
+    """Forward message to messaging service"""
+    data = request.json
+
+    try:
+        response = requests.post(
+            f"{MESSAGING_SERVICE_URL}/messages",
+            json=data,
+            timeout=5
+        )
+        return jsonify(response.json()), response.status_code
+    except requests.exceptions.RequestException:
+        return jsonify({"error": "Messaging service unavailable"}), 503
+
+
+@app.route("/messages/<user_id>")
+def get_messages(user_id):
+    """Retrieve messages from messaging service"""
+    try:
+        response = requests.get(
+            f"{MESSAGING_SERVICE_URL}/messages/{user_id}",
+            timeout=5
+        )
+        return jsonify(response.json()), response.status_code
+    except requests.exceptions.RequestException:
+        return jsonify({"error": "Messaging service unavailable"}), 503
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
