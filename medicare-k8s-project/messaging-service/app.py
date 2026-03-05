@@ -1,79 +1,84 @@
-#!/usr/bin/env pytho3
-
+#!/usr/bin/env python3
 import os
 from flask import Flask, request, jsonify
-from dotenv import load_dotenv
-
-load_dotenv()
+import mysql.connector
 
 app = Flask(__name__)
 
-DB_HOST = os.environ.get("DB_HOST", "localhost")
+DB_HOST = os.environ.get("DB_HOST", "db")
 DB_PORT = os.environ.get("DB_PORT", "3306")
-
 DB_NAME = os.environ.get("MYSQL_DATABASE")
 DB_USER = os.environ.get("MYSQL_USER")
 DB_PASS = os.environ.get("MYSQL_PASSWORD")
 
 
 def get_db_connection():
-    try:
-        import mysql.connector
-        conn = mysql.connector.connect(
-            host=DB_HOST,
-            port=int(DB_PORT),
-            database=DB_NAME,
-            user=DB_USER,
-            password=DB_PASS
-        )
-        return conn
-    except Exception:
-        return None
+    return mysql.connector.connect(
+        host=DB_HOST,
+        port=int(DB_PORT),
+        database=DB_NAME,
+        user=DB_USER,
+        password=DB_PASS
+    )
 
 
 @app.route("/health")
 def health():
-    return {"service": "messaging", "status": "ok"}
+    try:
+        conn = get_db_connection()
+        conn.close()
+        return jsonify({"status": "ok"})
+    except:
+        return jsonify({"status": "unhealthy"}), 500
 
 
+# -----------------------------
+# Send Message
+# -----------------------------
 @app.route("/messages", methods=["POST"])
 def send_message():
-
     data = request.json
 
+    conversation_id = data.get("conversation_id")
+    sender_id = data.get("sender_id")
+    receiver_id = data.get("receiver_id")
+    message = data.get("message")
+
     conn = get_db_connection()
-
-    if not conn:
-        return {"error": "database unavailable"}, 503
-
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO messages(sender_id, receiver_id, message) VALUES (%s,%s,%s)",
-        (data["sender_id"], data["receiver_id"], data["message"])
+        """
+        INSERT INTO messages (conversation_id, sender_id, receiver_id, message)
+        VALUES (%s, %s, %s, %s)
+        """,
+        (conversation_id, sender_id, receiver_id, message)
     )
 
     conn.commit()
-
     cursor.close()
     conn.close()
 
-    return {"status": "message stored"}
+    return jsonify({"status": "message stored"}), 201
 
 
-@app.route("/messages/<user_id>")
-def get_messages(user_id):
+# -----------------------------
+# Get Conversation
+# -----------------------------
+@app.route("/messages/<conversation_id>")
+def get_messages(conversation_id):
 
     conn = get_db_connection()
-
-    if not conn:
-        return {"error": "database unavailable"}, 503
-
     cursor = conn.cursor(dictionary=True)
 
     cursor.execute(
-        "SELECT * FROM messages WHERE receiver_id=%s",
-        (user_id,)
+        """
+        SELECT sender_id, receiver_id, message, created_at
+        FROM messages
+        WHERE conversation_id = %s
+        ORDER BY created_at
+        """,
+        (conversation_id,)
     )
 
     rows = cursor.fetchall()
@@ -81,7 +86,11 @@ def get_messages(user_id):
     cursor.close()
     conn.close()
 
-    return {"messages": rows, "total": len(rows)}
+    return jsonify({
+        "conversation_id": conversation_id,
+        "messages": rows,
+        "total": len(rows)
+    })
 
 
 if __name__ == "__main__":

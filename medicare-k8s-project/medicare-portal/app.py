@@ -62,6 +62,7 @@ def health():
     })
 
 
+
 @app.route("/patients")
 def patients():
     conn = get_db_connection()
@@ -86,7 +87,14 @@ def patients():
 @app.route("/messages", methods=["POST"])
 def send_message():
     """Forward message to messaging service"""
+
     data = request.json
+
+    required_fields = ["conversation_id", "sender_id", "receiver_id", "message"]
+
+    for field in required_fields:
+        if field not in data:
+            return jsonify({"error": f"Missing field: {field}"}), 400
 
     try:
         response = requests.post(
@@ -94,17 +102,18 @@ def send_message():
             json=data,
             timeout=5
         )
+
         return jsonify(response.json()), response.status_code
+
     except requests.exceptions.RequestException:
         return jsonify({"error": "Messaging service unavailable"}), 503
 
-
-@app.route("/messages/<user_id>")
-def get_messages(user_id):
+@app.route("/messages/<conversation_id>")
+def get_messages(conversation_id):
     """Retrieve messages from messaging service"""
     try:
         response = requests.get(
-            f"{MESSAGING_SERVICE_URL}/messages/{user_id}",
+            f"{MESSAGING_SERVICE_URL}/messages/{conversation_id}",
             timeout=5
         )
         return jsonify(response.json()), response.status_code
