@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
+
 import os
+import socket
 from flask import Flask, request, jsonify
 import mysql.connector
 
 app = Flask(__name__)
 
+# -----------------------------
 # Database configuration
+# -----------------------------
+
 DB_HOST = os.environ.get("DB_HOST", "mysql-write")
 DB_PORT = os.environ.get("DB_PORT", "3306")
 DB_NAME = os.environ.get("MYSQL_DATABASE")
@@ -27,17 +32,21 @@ def get_db_connection():
 # -----------------------------
 # Root endpoint
 # -----------------------------
-@app.route("/")
+
+@app.route("/messages")
 def index():
     return jsonify({
         "service": "messaging-service",
-        "status": "running"
+        "version": "2.1.0",
+        "status": "running",
+        "api_pod": socket.gethostname()
     })
 
 
 # -----------------------------
 # Liveness probe
 # -----------------------------
+
 @app.route("/live")
 def live():
     return {"status": "alive"}, 200
@@ -46,38 +55,40 @@ def live():
 # -----------------------------
 # Readiness probe
 # -----------------------------
+
 @app.route("/ready")
 def ready():
     try:
         conn = get_db_connection()
         conn.close()
         return {"status": "ready"}, 200
-    except:
+    except Exception:
         return {"status": "not ready"}, 503
 
 
 # -----------------------------
 # Health endpoint
 # -----------------------------
+
 @app.route("/health")
 def health():
     try:
         conn = get_db_connection()
         conn.close()
-        return jsonify({
-            "service": "messaging-service",
-            "database": "healthy"
-        })
-    except:
-        return jsonify({
-            "service": "messaging-service",
-            "database": "unhealthy"
-        }), 500
+        db_status = "healthy"
+    except Exception:
+        db_status = "unhealthy"
+
+    return jsonify({
+        "service": "messaging-service",
+        "database": db_status
+    })
 
 
 # -----------------------------
-# Send Message
+# Send Message (WRITE)
 # -----------------------------
+
 @app.route("/messages", methods=["POST"])
 def send_message():
 
@@ -112,10 +123,26 @@ def send_message():
         )
 
         conn.commit()
+
+        cursor.execute("SELECT @@hostname")
+        db_host = cursor.fetchone()[0]
+
         cursor.close()
         conn.close()
 
-        return jsonify({"status": "message stored"}), 201
+        return jsonify({
+            "service_info": {
+                "api_pod": socket.gethostname()
+            },
+            "database_info": {
+                "db_service": DB_HOST,
+                "db_pod": db_host,
+                "role": "primary"
+            },
+            "operation": {
+                "status": "message stored"
+            }
+        }), 201
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -124,6 +151,7 @@ def send_message():
 # -----------------------------
 # Get Conversation
 # -----------------------------
+
 @app.route("/messages/<conversation_id>")
 def get_messages(conversation_id):
 
@@ -143,13 +171,26 @@ def get_messages(conversation_id):
 
         rows = cursor.fetchall()
 
+        cursor.execute("SELECT @@hostname AS db_host")
+        db_host = cursor.fetchone()["db_host"]
+
         cursor.close()
         conn.close()
 
         return jsonify({
-            "conversation_id": conversation_id,
-            "messages": rows,
-            "total": len(rows)
+            "service_info": {
+                "api_pod": socket.gethostname()
+            },
+            "database_info": {
+                "db_service": DB_HOST,
+                "db_pod": db_host,
+                "role": "primary"
+            },
+            "conversation": {
+                "conversation_id": conversation_id,
+                "messages": rows,
+                "total": len(rows)
+            }
         })
 
     except Exception as e:
