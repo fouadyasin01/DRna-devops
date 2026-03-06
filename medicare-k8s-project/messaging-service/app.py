@@ -5,7 +5,8 @@ import mysql.connector
 
 app = Flask(__name__)
 
-DB_HOST = os.environ.get("DB_HOST", "db")
+# Database configuration
+DB_HOST = os.environ.get("DB_HOST", "mysql-write")
 DB_PORT = os.environ.get("DB_PORT", "3306")
 DB_NAME = os.environ.get("MYSQL_DATABASE")
 DB_USER = os.environ.get("MYSQL_USER")
@@ -18,18 +19,60 @@ def get_db_connection():
         port=int(DB_PORT),
         database=DB_NAME,
         user=DB_USER,
-        password=DB_PASS
+        password=DB_PASS,
+        connection_timeout=5
     )
 
 
+# -----------------------------
+# Root endpoint
+# -----------------------------
+@app.route("/")
+def index():
+    return jsonify({
+        "service": "messaging-service",
+        "status": "running"
+    })
+
+
+# -----------------------------
+# Liveness probe
+# -----------------------------
+@app.route("/live")
+def live():
+    return {"status": "alive"}, 200
+
+
+# -----------------------------
+# Readiness probe
+# -----------------------------
+@app.route("/ready")
+def ready():
+    try:
+        conn = get_db_connection()
+        conn.close()
+        return {"status": "ready"}, 200
+    except:
+        return {"status": "not ready"}, 503
+
+
+# -----------------------------
+# Health endpoint
+# -----------------------------
 @app.route("/health")
 def health():
     try:
         conn = get_db_connection()
         conn.close()
-        return jsonify({"status": "ok"})
+        return jsonify({
+            "service": "messaging-service",
+            "database": "healthy"
+        })
     except:
-        return jsonify({"status": "unhealthy"}), 500
+        return jsonify({
+            "service": "messaging-service",
+            "database": "unhealthy"
+        }), 500
 
 
 # -----------------------------
@@ -37,29 +80,45 @@ def health():
 # -----------------------------
 @app.route("/messages", methods=["POST"])
 def send_message():
+
     data = request.json
 
-    conversation_id = data.get("conversation_id")
-    sender_id = data.get("sender_id")
-    receiver_id = data.get("receiver_id")
-    message = data.get("message")
+    required_fields = [
+        "conversation_id",
+        "sender_id",
+        "receiver_id",
+        "message"
+    ]
 
-    conn = get_db_connection()
-    cursor = conn.cursor()
+    for field in required_fields:
+        if field not in data:
+            return jsonify({"error": f"Missing field: {field}"}), 400
 
-    cursor.execute(
-        """
-        INSERT INTO messages (conversation_id, sender_id, receiver_id, message)
-        VALUES (%s, %s, %s, %s)
-        """,
-        (conversation_id, sender_id, receiver_id, message)
-    )
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
-    conn.commit()
-    cursor.close()
-    conn.close()
+        cursor.execute(
+            """
+            INSERT INTO messages (conversation_id, sender_id, receiver_id, message)
+            VALUES (%s, %s, %s, %s)
+            """,
+            (
+                data["conversation_id"],
+                data["sender_id"],
+                data["receiver_id"],
+                data["message"]
+            )
+        )
 
-    return jsonify({"status": "message stored"}), 201
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        return jsonify({"status": "message stored"}), 201
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 
 # -----------------------------
@@ -68,29 +127,33 @@ def send_message():
 @app.route("/messages/<conversation_id>")
 def get_messages(conversation_id):
 
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
 
-    cursor.execute(
-        """
-        SELECT sender_id, receiver_id, message, created_at
-        FROM messages
-        WHERE conversation_id = %s
-        ORDER BY created_at
-        """,
-        (conversation_id,)
-    )
+        cursor.execute(
+            """
+            SELECT sender_id, receiver_id, message, created_at
+            FROM messages
+            WHERE conversation_id = %s
+            ORDER BY created_at
+            """,
+            (conversation_id,)
+        )
 
-    rows = cursor.fetchall()
+        rows = cursor.fetchall()
 
-    cursor.close()
-    conn.close()
+        cursor.close()
+        conn.close()
 
-    return jsonify({
-        "conversation_id": conversation_id,
-        "messages": rows,
-        "total": len(rows)
-    })
+        return jsonify({
+            "conversation_id": conversation_id,
+            "messages": rows,
+            "total": len(rows)
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 
 if __name__ == "__main__":
