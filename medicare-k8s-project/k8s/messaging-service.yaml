@@ -1,0 +1,44 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: messaging-service
+  namespace: medicare
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: messaging-service
+  template:
+    metadata:
+      labels:
+        app: messaging-service
+    spec:
+      containers:
+      - name: messaging
+        image: vanbasten01/medicare-messaging:1.0
+        ports:
+        - containerPort: 5001
+        envFrom:
+        - configMapRef:
+            name: medicare-config
+        env:
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_PASSWORD
+              name: medicare-secret
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: messaging-service
+  namespace: medicare
+spec:
+  selector:
+    app: messaging-service
+  ports:
+  - port: 80
+    targetPort: 5001
+  type: ClusterIP
