@@ -5,6 +5,9 @@ import socket
 from flask import Flask, request, jsonify
 import mysql.connector
 
+
+APP_VERSION = "2.1.1"
+
 app = Flask(__name__)
 
 # -----------------------------
@@ -37,7 +40,7 @@ def get_db_connection():
 def index():
     return jsonify({
         "service": "messaging-service",
-        "version": "2.1.0",
+        "version": APP_VERSION,
         "status": "running",
         "api_pod": socket.gethostname()
     })

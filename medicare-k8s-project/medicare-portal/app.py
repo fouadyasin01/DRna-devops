@@ -6,6 +6,8 @@ import socket
 from flask import Flask, jsonify, request
 import mysql.connector
 
+APP_VERSION = "2.1.1"
+
 app = Flask(__name__)
 
 # ----------------------
@@ -55,7 +57,7 @@ def get_write_connection():
 def index():
     return jsonify({
         "service": "medicare-portal",
-        "version": "2.1.0",
+        "version": APP_VERSION,
         "status": "running",
         "api_pod": socket.gethostname()
     })
