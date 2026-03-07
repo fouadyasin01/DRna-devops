@@ -21,15 +21,21 @@ RUN pip install --user --no-cache-dir -r requirements.txt
 # --------------------------------------------------
 # Stage 2 — Production runtime
 # --------------------------------------------------
-FROM python:3.11-slim@sha256:c8271b1f627d0068857dce5b53e14a9558603b527e46f1f901722f935b786a39
+FROM python:3.11-alpine@sha256:303398d5c9f110790bce60d64f902e51e1a061e33292985c72bf6cd07960bf09 
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
+# upgrade alpine packages (fix zlib CVE)
+RUN apk update && apk upgrade
+
+# upgrade pip ecosystem
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+
 # Create non-root user
-RUN useradd -m appuser
+RUN adduser -D appuser
 
 # Copy installed dependencies from builder
 COPY --from=builder /root/.local /home/appuser/.local
