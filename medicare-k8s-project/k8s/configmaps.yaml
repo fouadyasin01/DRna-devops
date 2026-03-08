@@ -1,14 +1,48 @@
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medicare-config-portal
+  namespace: medicare
 data:
-  init.sql: |
-    -- MediCare+ Database Initialization
+  DB_HOST: mysql-read
+  DB_PORT: "3306"
+  MYSQL_DATABASE: medicare
+  MYSQL_USER: medicare
 
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medicare-config-messaging
+  namespace: medicare
+data:
+  DB_HOST: mysql-write
+  DB_PORT: "3306"
+  MYSQL_DATABASE: medicare
+  MYSQL_USER: medicare
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-init
+  namespace: medicare
+data:
+
+  01-init-db.sh: |-
+    #!/bin/bash
+    set -e
+
+    ORDINAL=$(echo $HOSTNAME | awk -F'-' '{print $NF}')
+    echo "Pod ordinal: $ORDINAL"
+
+    if [ "$ORDINAL" -eq "0" ]; then
+      echo "Initializing database on PRIMARY"
+
+      mysql -uroot -p"$MYSQL_ROOT_PASSWORD" <<'EOF'
     CREATE DATABASE IF NOT EXISTS medicare;
     USE medicare;
-
-    -- --------------------------------------------------
-    -- Patients table
-    -- --------------------------------------------------
 
     CREATE TABLE IF NOT EXISTS patients (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -21,15 +55,8 @@ data:
     );
 
     INSERT INTO patients (mrn, first_name, last_name, date_of_birth, status) VALUES
-        ('MRN-001234', 'John', 'Doe', '1985-03-15', 'active'),
-        ('MRN-001235', 'Jane', 'Smith', '1990-07-22', 'active'),
-        ('MRN-001236', 'Robert', 'Johnson', '1978-11-08', 'discharged'),
-        ('MRN-001237', 'Emily', 'Williams', '1995-01-30', 'active'),
-        ('MRN-001238', 'Michael', 'Brown', '1982-09-14', 'active');
-
-    -- --------------------------------------------------
-    -- Messaging table (conversation-based)
-    -- --------------------------------------------------
+    ('MRN-001234', 'John', 'Doe', '1985-03-15', 'active'),
+    ('MRN-001238', 'Michael', 'Brown', '1982-09-14', 'active');
 
     CREATE TABLE IF NOT EXISTS messages (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -42,48 +69,88 @@ data:
         FOREIGN KEY (receiver_id) REFERENCES patients(id) ON DELETE CASCADE
     );
 
-    -- --------------------------------------------------
-    -- Dummy conversations for testing
-    -- --------------------------------------------------
-
-    -- Conversation 1: John Doe (patient) ↔ Dr. Jane Smith
+    INSERT INTO messages (conversation_id, sender_id, receiver_id, message) VALUES
+    (1,1,2,'Hello Dr. Smith, I have been experiencing headaches lately.'),
+    (1,2,1,'Hello John, how long have you been having these headaches?'),
+    (1,1,2,'For about three days now, mostly in the evening.'),
+    (1,2,1,'I recommend scheduling a check-up and staying hydrated.'),
+    (1,1,2,'Thank you doctor, I will schedule an appointment tomorrow.');
 
     INSERT INTO messages (conversation_id, sender_id, receiver_id, message) VALUES
-    (1, 1, 2, 'Hello Dr. Smith, I have been experiencing headaches lately.'),
-    (1, 2, 1, 'Hello John, how long have you been having these headaches?'),
-    (1, 1, 2, 'For about three days now, mostly in the evening.'),
-    (1, 2, 1, 'I recommend scheduling a check-up and staying hydrated.'),
-    (1, 1, 2, 'Thank you doctor, I will schedule an appointment tomorrow.');
-
-    -- Conversation 2: Emily Williams ↔ Michael Brown
-
-    INSERT INTO messages (conversation_id, sender_id, receiver_id, message) VALUES
-    (2, 4, 5, 'Hi Michael, did you receive your lab results?'),
-    (2, 5, 4, 'Yes Emily, I received them this morning.'),
-    (2, 4, 5, 'Great, please upload them so the doctor can review.'),
-    (2, 5, 4, 'Sure, I will upload them later today.');
-
-    -- --------------------------------------------------
-    -- Grant privileges
-    -- --------------------------------------------------
+    (2,4,5,'Hi Michael, did you receive your lab results?'),
+    (2,5,4,'Yes Emily, I received them this morning.'),
+    (2,4,5,'Great, please upload them so the doctor can review.'),
+    (2,5,4,'Sure, I will upload them later today.');
 
     GRANT ALL PRIVILEGES ON medicare.* TO 'medicare'@'%';
     FLUSH PRIVILEGES;
-kind: ConfigMap
-metadata:
-  name: mysql-initdb
-  namespace: medicare
+    EOF
+
+    else
+      echo "Replica pod skipping schema initialization"
+    fi
 
 
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: medicare-config
-  namespace: medicare
-data:
-  DB_HOST: mysql-service
-  DB_PORT: "3306"
-  MYSQL_DATABASE: medicare
-  MYSQL_USER: medicare
+  02-replication.sh: |-
+    #!/bin/bash
+    set -e
 
+    echo "Replication setup starting on $HOSTNAME"
+
+    ORDINAL=$(echo $HOSTNAME | awk -F'-' '{print $NF}')
+    SERVER_ID=$((ORDINAL + 1))
+
+    echo "Server ID: $SERVER_ID"
+
+    if [ "$SERVER_ID" -eq "1" ]; then
+      echo "Configuring PRIMARY"
+
+      mysql -uroot -p"$MYSQL_ROOT_PASSWORD" <<EOF
+    CREATE USER IF NOT EXISTS 'replica'@'%'
+    IDENTIFIED WITH mysql_native_password BY 'replica_password';
+
+    GRANT REPLICATION SLAVE ON *.* TO 'replica'@'%';
+
+    FLUSH PRIVILEGES;
+    EOF
+
+    else
+      echo "Configuring REPLICA"
+
+      echo "Waiting for primary to be ready..."
+
+      until mysql -h mysql-0.mysql-headless -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1"; do
+        sleep 3
+      done
+
+      echo "Copying schema from primary..."
+
+      mysqldump -h mysql-0.mysql-headless \
+      -uroot -p"$MYSQL_ROOT_PASSWORD" \
+      --single-transaction \
+      medicare \
+      | mysql -uroot -p"$MYSQL_ROOT_PASSWORD" medicare
+
+      echo "Fetching master log position..."
+
+      MASTER_LOG_FILE=$(mysql -h mysql-0.mysql-headless -uroot -p"$MYSQL_ROOT_PASSWORD" \
+          -e "SHOW MASTER STATUS\G" | grep File | awk '{print $2}')
+
+      MASTER_LOG_POS=$(mysql -h mysql-0.mysql-headless -uroot -p"$MYSQL_ROOT_PASSWORD" \
+          -e "SHOW MASTER STATUS\G" | grep Position | awk '{print $2}')
+
+      echo "Configuring replication..."
+
+      mysql -uroot -p"$MYSQL_ROOT_PASSWORD" <<EOF
+    CHANGE MASTER TO
+      MASTER_HOST='mysql-0.mysql-headless',
+      MASTER_USER='replica',
+      MASTER_PASSWORD='replica_password',
+      MASTER_LOG_FILE='$MASTER_LOG_FILE',
+      MASTER_LOG_POS=$MASTER_LOG_POS,
+      GET_MASTER_PUBLIC_KEY=1;
+
+    START SLAVE;
+    EOF
+
+    fi
