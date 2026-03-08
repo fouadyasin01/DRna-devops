@@ -27,6 +27,19 @@ spec:
             secretKeyRef:
               key: MYSQL_PASSWORD
               name: medicare-secret
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 5001
+          initialDelaySeconds: 2
+          periodSeconds: 5
+
+        livenessProbe:
+          httpGet:
+            path: /live
+            port: 5001
+          initialDelaySeconds: 10
+          periodSeconds: 10
 
 ---
 
