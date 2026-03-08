@@ -95,6 +95,7 @@ metadata:
   namespace: medicare
 spec:
   clusterIP: None
+  publishNotReadyAddresses: true
   selector:
     app: mysql
   ports:
@@ -124,7 +125,7 @@ metadata:
   namespace: medicare
 spec:
   selector:
-    statefulset.kubernetes.io/pod-name: mysql-1
+    app: mysql
   ports:
   - port: 3306
-    targetPort: 3306cd V  
+    targetPort: 3306 
