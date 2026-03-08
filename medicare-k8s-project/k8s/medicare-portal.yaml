@@ -15,12 +15,12 @@ spec:
     spec:
       containers:
       - name: portal
-        image: vanbasten01/medicare-portal:1.0
+        image: vanbasten01/medicare-portal:2.1.1
         ports:
         - containerPort: 5000
         envFrom:
         - configMapRef:
-            name: medicare-config
+            name: medicare-config-portal
         env:      
         - name: MYSQL_PASSWORD
           valueFrom:
@@ -29,6 +29,7 @@ spec:
               name: medicare-secret
 
 ---
+
 apiVersion: v1
 kind: Service
 metadata:
@@ -38,9 +39,5 @@ spec:
   selector:
     app: medicare-portal
   ports:
-  - port: 5000
+  - port: 80
     targetPort: 5000
-    nodePort: 30007
-  type: NodePort
-
-
