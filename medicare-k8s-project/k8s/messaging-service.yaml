@@ -1,4 +1,3 @@
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,18 +15,19 @@ spec:
     spec:
       containers:
       - name: messaging
-        image: vanbasten01/medicare-messaging:1.0
+        image: vanbasten01/medicare-messaging:2.1.1
         ports:
         - containerPort: 5001
         envFrom:
         - configMapRef:
-            name: medicare-config
+            name: medicare-config-messaging
         env:
         - name: MYSQL_PASSWORD
           valueFrom:
             secretKeyRef:
               key: MYSQL_PASSWORD
               name: medicare-secret
+
 ---
 
 apiVersion: v1
