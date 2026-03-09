@@ -17,24 +17,26 @@ spec:
     spec:
       initContainers:
       - name: init-mysql
-        image: busybox
+        image: busybox:1.36
         command:
         - sh
         - -c
         - |
-          ORDINAL=$(echo $HOSTNAME | awk -F'-' '{print $NF}')
+          ORDINAL=$(echo $HOSTNAME | sed 's/.*-//')
           SERVER_ID=$((ORDINAL + 1))
 
-          cat <<EOF > /mnt/conf/server-id.cnf
-          [mysqld]
-          server-id=$SERVER_ID
-          log-bin=mysql-bin
-          binlog-format=ROW
-          EOF
+          echo "[mysqld]" > /mnt/conf/server-id.cnf
+          echo "server-id=$SERVER_ID" >> /mnt/conf/server-id.cnf
+          echo "log-bin=mysql-bin" >> /mnt/conf/server-id.cnf
+          echo "binlog-format=ROW" >> /mnt/conf/server-id.cnf
+          echo "gtid_mode=ON" >> /mnt/conf/server-id.cnf
+          echo "enforce_gtid_consistency=ON" >> /mnt/conf/server-id.cnf
+          echo "replicate-do-db=medicare" >> /mnt/conf/server-id.cnf
+          echo "log_replica_updates=ON" >> /mnt/conf/server-id.cnf
+
         volumeMounts:
         - name: mysql-config
           mountPath: /mnt/conf
-
       containers:
       - name: mysql
         image: mysql:8.0
