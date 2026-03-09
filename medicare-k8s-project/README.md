@@ -1,9 +1,10 @@
+## System Architecture
 
-
-
+![Medicare Portal System Architecture](docs/architecture.jpeg)
 
 
 ## Kubernetes Network Security Architecture
+
 
 
 ```text
@@ -33,11 +34,15 @@
 =     +------------------------------------------------------+     =
 =     |                 Application Services                 |     =
 =     |------------------------------------------------------|     =
-=     | portal-service                                       |     =
-=     | messaging-service                                    |     =
-=     +----------------------+-------------------------------+     =
-=                            | (4) allow-app-to-mysql              =
-=                            v                                     =
+=     |  portal-service          |     messaging-service     |     =
+=     +--------------------------+---------------------------+     =
+=                                                                  =
+=  (4a) allow-portal-to-mysql                                     =
+=       portal-service → mysql-read, mysql-write                  =
+=                                                                  =
+=  (4b) allow-messaging-to-mysql-write                            =
+=       messaging-service → mysql-write                           =
+=                                                                  =
 =     +------------------------------------------------------+     =
 =     |                    MySQL Services                    |     =
 =     |------------------------------------------------------|     =
