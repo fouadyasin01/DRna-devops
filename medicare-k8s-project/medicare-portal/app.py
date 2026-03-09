@@ -118,6 +118,9 @@ def patients():
     # identify DB pod
     cursor.execute("SELECT @@hostname AS db_host")
     db_host = cursor.fetchone()["db_host"]
+    
+    # determine role
+    role = "primary" if db_host == "mysql-0" else "replica"
 
     cursor.execute("SELECT * FROM patients LIMIT 10")
     rows = cursor.fetchall()
@@ -132,7 +135,7 @@ def patients():
         "database_info": {
             "db_service": DB_READ_HOST,
             "db_pod": db_host,
-            "role": "replica"
+            "role": role
         },
         "patients": rows,
         "total": len(rows)
@@ -184,6 +187,8 @@ def add_patient():
         cursor.execute("SELECT @@hostname")
         db_host = cursor.fetchone()[0]
 
+        # determine role
+        role = "primary" if db_host == "mysql-0" else "replica"
         cursor.close()
         conn.close()
 
@@ -194,7 +199,7 @@ def add_patient():
             "database_info": {
                 "db_service": DB_WRITE_HOST,
                 "db_pod": db_host,
-                "role": "primary"
+                "role": role
             },
             "operation": {
                 "status": "patient added"

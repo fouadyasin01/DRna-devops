@@ -130,6 +130,8 @@ def send_message():
         cursor.execute("SELECT @@hostname")
         db_host = cursor.fetchone()[0]
 
+        # determine role
+        role = "primary" if db_host == "mysql-0" else "replica"
         cursor.close()
         conn.close()
 
@@ -140,7 +142,7 @@ def send_message():
             "database_info": {
                 "db_service": DB_HOST,
                 "db_pod": db_host,
-                "role": "primary"
+                "role": role
             },
             "operation": {
                 "status": "message stored"
@@ -177,6 +179,9 @@ def get_messages(conversation_id):
         cursor.execute("SELECT @@hostname AS db_host")
         db_host = cursor.fetchone()["db_host"]
 
+        # determine role
+        role = "primary" if db_host == "mysql-0" else "replica"
+
         cursor.close()
         conn.close()
 
@@ -187,7 +192,7 @@ def get_messages(conversation_id):
             "database_info": {
                 "db_service": DB_HOST,
                 "db_pod": db_host,
-                "role": "primary"
+                "role": role
             },
             "conversation": {
                 "conversation_id": conversation_id,
