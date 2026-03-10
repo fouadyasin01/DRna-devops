@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gateway-to-portal
+  namespace: medicare
+spec:
+  podSelector:
+    matchLabels:
+      app: medicare-portal
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: nginx-gateway
+    ports:
+    - protocol: TCP
+      port: 5000
