@@ -371,12 +371,48 @@ averageUtilization: 70
 ```
 
 ------------------------------------------------------------------------
-
 # Load Testing Demonstration
 
+To validate **Horizontal Pod Autoscaling (HPA)** behavior, sustained load was generated against the application API.
 
+## Load Generation
 
+A rapid request loop was used to continuously send requests to the patient API endpoint:
 
+```bash
+while sleep 0.05; do
+  curl -s http://www.medicare.local.com/patients
+done
+```
+
+This loop generates frequent requests to the `GET /patients` endpoint exposed through the Gateway, increasing CPU utilization in the `medicare-portal` pods.
+
+## Observed Behavior
+
+During the load test, the **Horizontal Pod Autoscaler** monitored CPU metrics and dynamically adjusted the number of replicas.
+
+Observed scaling pattern:
+
+```
+medicare-portal
+1 → 2 → 3 replicas
+```
+
+Once the load stopped, Kubernetes automatically scaled the deployment back down:
+
+```
+3 → 2 → 1 replicas
+```
+## Result
+
+The load test confirms that:
+
+- Kubernetes **HPA reacts automatically to CPU pressure**
+- The `medicare-portal` deployment **scales out under load**
+- Pods are **created and removed dynamically based on demand**
+- The system **returns to a minimal footprint when traffic stops**
+
+![HPA scaling behavior](docs/screens/hpa-scaling.jpeg)
 
 ------------------------------------------------------------------------
 
