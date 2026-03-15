@@ -1,0 +1,41 @@
+name: ci-gitops
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - week-5
+    paths:
+      - 'medicare-app/medicare-portal/**'
+      - 'medicare-app/messaging-service/**'
+
+jobs:
+  myjob:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect changed services
+        id: changes 
+        uses: dorny/paths-filter@v3
+        with:
+          filters: | 
+            portal:
+              - 'medicare-app/medicare-portal/**' 
+            messaging:
+              - 'medicare-app/messaging-service/**'
+
+      - name: Build portal image
+        if: steps.changes.outputs.portal == 'true' 
+        run: |
+          docker build -t ghcr.io/fouadyasin01/medicare-portal:1.1 \
+            medicare-app/medicare-portal 
+
+      - name: Build messaging image 
+        if: steps.changes.outputs.messaging == 'true' 
+        run: |
+          docker build \
+            -t ghcr.io/fouadyasin01/messaging-service:1.1 \
+            -f medicare-app/messaging-service/docker/Dockerfile \
+            medicare-app/messaging-service
