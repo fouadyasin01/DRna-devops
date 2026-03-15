@@ -35,3 +35,6 @@ docker run -p 8080:8080 -e DB_HOST=localhost -e DB_USER=medicare medicare-messag
 - `GET /api/messages/<id>` - Get message
 - `PUT /api/messages/<id>` - Update message
 - `DELETE /api/messages/<id>` - Delete message
+
+
+# test ci
