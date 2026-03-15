@@ -12,6 +12,11 @@ on:
 jobs:
   myjob:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,13 +34,26 @@ jobs:
       - name: Build portal image
         if: steps.changes.outputs.portal == 'true'  || github.event_name == 'workflow_dispatch'
         run: |
-          docker build -t ghcr.io/fouadyasin01/medicare-portal:1.1 \
+          docker build -t ghcr.io/${{ github.repository_owner }}/medicare-portal:${{ github.sha }} \
             medicare-app/medicare-portal 
 
       - name: Build messaging image 
         if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           docker build \
-            -t ghcr.io/fouadyasin01/messaging-service:1.1 \
+            -t ghcr.io/${{ github.repository_owner }}/messaging-service:${{ github.sha }} \
             -f medicare-app/messaging-service/docker/Dockerfile \
             medicare-app/messaging-service
+
+      - name: Login to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      
+      - name: Push portal image
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/medicare-portal:${{ github.sha }}
+
+      - name: Push messaging image
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/messaging-service:${{ github.sha }}
