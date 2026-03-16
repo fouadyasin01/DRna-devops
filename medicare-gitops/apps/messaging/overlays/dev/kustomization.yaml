@@ -5,4 +5,7 @@ namespace: medicare
 
 images:
 - name: ghcr.io/fouadyasin01/messaging-service
-  newTag: "1.1"
+  newName: ghcr.io/fouadyasin01/messaging-service
+  newTag: 995fe9db
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
