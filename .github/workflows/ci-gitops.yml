@@ -21,6 +21,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+              
+
       - name: Detect changed services
         id: changes 
         uses: dorny/paths-filter@v3
@@ -31,6 +37,25 @@ jobs:
             messaging:
               - 'medicare-app/messaging-service/**'
 
+      - name: Run portal tests
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          cd medicare-app/medicare-portal
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pytest
+
+      - name: Run messaging tests
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          cd medicare-app/messaging-service
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pytest
+
+      - name: Login to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          
       - name: Build portal image
         if: steps.changes.outputs.portal == 'true'  || github.event_name == 'workflow_dispatch'
         run: |
@@ -45,8 +70,6 @@ jobs:
             -f medicare-app/messaging-service/docker/Dockerfile \
             medicare-app/messaging-service
 
-      - name: Login to GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       
       - name: Push portal image
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
