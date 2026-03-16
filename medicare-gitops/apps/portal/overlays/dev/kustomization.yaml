@@ -2,3 +2,7 @@ resources:
 - ../../base
 
 namespace: medicare
+
+images:
+- name: ghcr.io/fouadyasin01/medicare-portal
+  newTag: "1.1"

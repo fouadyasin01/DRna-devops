@@ -16,7 +16,7 @@ spec:
       - name: ghcr-secret
       containers:
       - name: portal
-        image: ghcr.io/fouadyasin01/medicare-portal:1.1
+        image: ghcr.io/fouadyasin01/medicare-portal
         ports:
         - containerPort: 5000
         envFrom:

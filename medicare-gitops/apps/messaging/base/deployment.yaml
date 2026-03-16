@@ -16,7 +16,7 @@ spec:
       - name: ghcr-secret
       containers:
       - name: messaging
-        image: ghcr.io/fouadyasin01/messaging-service:1.1
+        image: ghcr.io/fouadyasin01/messaging-service
         ports:
         - containerPort: 8080
         envFrom:
