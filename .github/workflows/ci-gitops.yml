@@ -1,5 +1,9 @@
 name: ci-gitops
 
+concurrency:
+  group: ci-gitops
+  cancel-in-progress: true
+  
 on:
   workflow_dispatch:
   push:
