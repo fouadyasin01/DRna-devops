@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: messaging
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
+    targetRevision: week-05
+    path: medicare-gitops/apps/messaging/overlays/dev
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: medicare
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
