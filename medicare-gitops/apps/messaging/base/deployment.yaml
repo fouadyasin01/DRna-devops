@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: messaging-service
-  namespace: medicare
 spec:
   replicas: 1
   selector:
