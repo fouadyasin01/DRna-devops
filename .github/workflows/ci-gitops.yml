@@ -126,12 +126,20 @@ jobs:
 
       - name: Commit GitOps changes
         run: |
-           git config --global user.email "actions@github.com"
-           git config --global user.name "github-actions"
-
-           git add medicare-gitops
-           git commit -m "ci(gitops): update kustomize image tags to ${{ env.SHORT_SHA }}" || echo "No changes"
-           git push
+          git config --global user.email "actions@github.com"
+          git config --global user.name "github-actions"
+      
+          if [ "${{ steps.changes.outputs.portal }}" = "true" ] && [ "${{ steps.changes.outputs.messaging }}" = "true" ]; then
+            MESSAGE="ci(gitops): update medicare-portal and messaging-service image tags to $SHORT_SHA"
+          elif [ "${{ steps.changes.outputs.portal }}" = "true" ]; then
+            MESSAGE="ci(gitops): update medicare-portal image tag to $SHORT_SHA"
+          elif [ "${{ steps.changes.outputs.messaging }}" = "true" ]; then
+            MESSAGE="ci(gitops): update messaging-service image tag to $SHORT_SHA"
+          fi
+      
+          git add medicare-gitops
+          git commit -m "$MESSAGE" || echo "No changes"
+          git push
         
 
         
