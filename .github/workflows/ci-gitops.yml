@@ -37,11 +37,18 @@ jobs:
         id: changes 
         uses: dorny/paths-filter@v3
         with:
+          base: ${{ github.event.before }}
+          ref: ${{ github.sha }}
           filters: | 
             portal:
               - 'medicare-app/medicare-portal/**' 
             messaging:
               - 'medicare-app/messaging-service/**'
+
+      - name: Debug filters
+        run: |
+          echo "portal=${{ steps.changes.outputs.portal }}"
+          echo "messaging=${{ steps.changes.outputs.messaging }}"
 
 
       - name: Run portal tests
@@ -50,7 +57,7 @@ jobs:
           cd medicare-app/medicare-portal
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
-          pytest
+          pytest -v
 
 
       - name: Run messaging tests
@@ -59,7 +66,7 @@ jobs:
           cd medicare-app/messaging-service
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
-          pytest
+          pytest -v
 
 
       - name: Login to GitHub Container Registry
