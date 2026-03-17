@@ -11,6 +11,3 @@ images:
   newName: ghcr.io/fouadyasin01/messaging-service
   newTag: 2b365281
 
-replicas:
-- name: messaging-service
-  count: 5

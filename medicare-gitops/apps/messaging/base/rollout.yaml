@@ -3,6 +3,7 @@ kind: Rollout
 metadata:
   name: messaging-service
 spec:
+  replicas: 5
   strategy:
     canary:
       steps:
