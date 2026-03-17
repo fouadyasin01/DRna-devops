@@ -6,3 +6,8 @@ namespace: medicare
 images:
 - name: ghcr.io/fouadyasin01/medicare-portal
   newTag: "1.1"
+
+
+replicas:
+- name: medicare-portal
+  count: 2
