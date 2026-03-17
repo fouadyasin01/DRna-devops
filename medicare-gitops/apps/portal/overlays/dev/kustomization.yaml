@@ -6,6 +6,6 @@ namespace: medicare
 images:
 - name: ghcr.io/fouadyasin01/medicare-portal
   newName: ghcr.io/fouadyasin01/medicare-portal
-  newTag: bf2f14c2
+  newTag: 8a6ad61a
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
