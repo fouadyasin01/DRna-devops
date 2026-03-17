@@ -1,11 +1,20 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: medicare-portal
 spec:
+  replicas: 2
+
+  strategy:
+    blueGreen:
+      activeService: medicare-portal
+      previewService: medicare-portal-preview
+      autoPromotionEnabled: false
+
   selector:
     matchLabels:
       app: medicare-portal
+
   template:
     metadata:
       labels:
@@ -13,32 +22,38 @@ spec:
     spec:
       imagePullSecrets:
       - name: ghcr-secret
+
       containers:
       - name: portal
         image: ghcr.io/fouadyasin01/medicare-portal
         ports:
         - containerPort: 5000
+
         envFrom:
         - configMapRef:
             name: medicare-config-portal
-        env:      
+
+        env:
         - name: MYSQL_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: MYSQL_PASSWORD
               name: medicare-secret
+              key: MYSQL_PASSWORD
+
         readinessProbe:
           httpGet:
             path: /ready
             port: 5000
           initialDelaySeconds: 2
           periodSeconds: 5
+
         livenessProbe:
           httpGet:
             path: /live
             port: 5000
           initialDelaySeconds: 10
-          periodSeconds: 10      
+          periodSeconds: 10
+
         resources:
           requests:
             cpu: 100m
