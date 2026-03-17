@@ -53,15 +53,41 @@ def get_write_connection():
 # Root endpoint
 # ----------------------
 
+from flask import Response
+
 @app.route("/")
 def index():
-    return jsonify({
-        "service": "medicare-portal",
-        "version": APP_VERSION,
-        "status": "running",
-        "api_pod": socket.gethostname()
-    })
-
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>MediCare+ Portal</title>
+        <style>
+            body {{
+                font-family: Arial;
+                text-align: center;
+                padding: 50px;
+                background-color: {"#0f172a" if "NEW" in APP_VERSION else "#1e293b"};
+                color: white;
+            }}
+            h1 {{
+                font-size: 3em;
+            }}
+            .version {{
+                font-size: 2em;
+                margin-top: 20px;
+                color: {"#22c55e" if "NEW" in APP_VERSION else "#38bdf8"};
+            }}
+        </style>
+    </head>
+    <body>
+        <h1>🏥 MediCare+ Portal</h1>
+        <div class="version">Version: {APP_VERSION}</div>
+        <p>Pod: {socket.gethostname()}</p>
+    </body>
+    </html>
+    """
+    return Response(html, mimetype='text/html')
 
 # ----------------------
 # Liveness Probe
@@ -109,17 +135,16 @@ def health():
 # Get Patients (READ)
 # ----------------------
 
+
 @app.route("/patients", methods=["GET"])
 def patients():
 
     conn = get_read_connection()
     cursor = conn.cursor(dictionary=True)
 
-    # identify DB pod
     cursor.execute("SELECT @@hostname AS db_host")
     db_host = cursor.fetchone()["db_host"]
-    
-    # determine role
+
     role = "primary" if db_host == "mysql-0" else "replica"
 
     cursor.execute("SELECT * FROM patients LIMIT 10")
@@ -128,18 +153,86 @@ def patients():
     cursor.close()
     conn.close()
 
-    return jsonify({
-        "service_info": {
-            "api_pod": socket.gethostname()
-        },
-        "database_info": {
-            "db_service": DB_READ_HOST,
-            "db_pod": db_host,
-            "role": role
-        },
-        "patients": rows,
-        "total": len(rows)
-    })
+    table_rows = ""
+    for p in rows:
+        table_rows += f"""
+        <tr>
+            <td>{p.get('id', '')}</td>
+            <td>{p.get('first_name', '')}</td>
+            <td>{p.get('last_name', '')}</td>
+            <td>{p.get('date_of_birth', '')}</td>
+            <td>{p.get('mrn', '')}</td>
+            <td>{p.get('status', '')}</td>
+        </tr>
+        """
+
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Patients - MediCare+</title>
+        <style>
+            body {{
+                font-family: Arial;
+                background-color: #0f172a;
+                color: white;
+                text-align: center;
+                padding: 30px;
+            }}
+            h1 {{
+                margin-bottom: 10px;
+            }}
+            table {{
+                margin: auto;
+                border-collapse: collapse;
+                width: 90%;
+                background: #1e293b;
+                border-radius: 10px;
+                overflow: hidden;
+            }}
+            th, td {{
+                padding: 12px;
+                border-bottom: 1px solid #334155;
+            }}
+            th {{
+                background-color: #38bdf8;
+                color: black;
+            }}
+            tr:hover {{
+                background-color: #334155;
+            }}
+            .info {{
+                margin-bottom: 20px;
+                font-size: 14px;
+                color: #94a3b8;
+            }}
+        </style>
+    </head>
+    <body>
+
+        <h1>👨‍⚕️ Patient Records</h1>
+
+        <div class="info">
+            Version: {APP_VERSION} | API Pod: {socket.gethostname()} | DB: {db_host} ({role})
+        </div>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>DOB</th>
+                <th>MRN</th>
+                <th>Status</th>
+            </tr>
+            {table_rows}
+        </table>
+
+    </body>
+    </html>
+    """
+
+    return Response(html, mimetype="text/html")
 
 
 # ----------------------
