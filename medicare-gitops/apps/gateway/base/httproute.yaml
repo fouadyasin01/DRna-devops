@@ -5,18 +5,34 @@ metadata:
 spec:
   parentRefs:
   - name: medicare-gateway
+
   rules:
   - matches:
     - path:
         type: PathPrefix
         value: /
     backendRefs:
-    - name: portal-service
+    - name: medicare-portal
       port: 80
+
   - matches:
     - path:
         type: PathPrefix
         value: /messages
     backendRefs:
     - name: messaging-service
+      port: 80
+
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /preview
+    filters:
+    - type: URLRewrite
+      urlRewrite:
+        path:
+          type: ReplacePrefixMatch
+          replacePrefixMatch: /
+    backendRefs:
+    - name: medicare-portal-preview
       port: 80
