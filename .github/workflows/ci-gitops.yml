@@ -108,9 +108,8 @@ jobs:
 
 
       - name: Install kustomize
-        run: |
-          curl -s https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh | bash
-          sudo mv kustomize /usr/local/bin/
+        run: sudo snap install kustomize
+
         
       - name: Update portal image in GitOps repo
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
