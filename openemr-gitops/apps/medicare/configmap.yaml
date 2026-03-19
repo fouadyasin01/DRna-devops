@@ -1,0 +1,11 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medicare-config-portal
+  namespace: medicare
+data:
+  DB_HOST: mysql-read
+  DB_PORT: "3306"
+  MYSQL_DATABASE: medicare
+  MYSQL_USER: medicare
