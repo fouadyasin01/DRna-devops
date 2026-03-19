@@ -4,7 +4,7 @@ metadata:
   name: medicare-portal
   namespace: medicare
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: medicare-portal
@@ -15,30 +15,21 @@ spec:
     spec:
       containers:
       - name: portal
-        image: vanbasten01/medicare-portal:2.1.1
+        image: vanbasten01/portal:v1
         ports:
         - containerPort: 5000
-        envFrom:
-        - configMapRef:
-            name: medicare-config-portal
-        env:
-        - name: MYSQL_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: MYSQL_PASSWORD
-              name: medicare-secret
         readinessProbe:
           httpGet:
-            path: /ready
+            path: /
             port: 5000
           initialDelaySeconds: 2
           periodSeconds: 5
         livenessProbe:
           httpGet:
-            path: /live
+            path: /
             port: 5000
           initialDelaySeconds: 10
-          periodSeconds: 10      
+          periodSeconds: 10
         resources:
           requests:
             cpu: 100m
