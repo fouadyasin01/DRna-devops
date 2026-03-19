@@ -9,9 +9,19 @@ and ArgoCD continuously ensures that the cluster reflects that state.
 
 ## Repository Structure
 
-openemr-gitops/ ├── apps/ │ └── medicare/ │ ├── deployment.yaml │ ├──
-service.yaml │ ├── configmap.yaml │ └── kustomization.yaml │ └── argocd/
-└── medicare-app.yaml
+```text
+openemr-gitops/
+├── apps/
+│   └── medicare/
+│       ├── deployment.yaml
+│       ├── service.yaml
+│       ├── configmap.yaml
+│       └── kustomization.yaml
+│
+└── argocd/
+    └── medicare-app.yaml
+
+```
 
 ## ArgoCD Setup
 
