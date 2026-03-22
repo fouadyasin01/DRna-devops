@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: portal
-        image: vanbasten01/portal:v1
+        image: vanbasten01/portal:vbadimage
         ports:
         - containerPort: 5000
         readinessProbe:
