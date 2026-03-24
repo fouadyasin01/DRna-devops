@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: portal
-        image: vanbasten01/portal:badtag
+        image: vanbasten01/portal:v3
         ports:
         - containerPort: 5000
         envFrom:
