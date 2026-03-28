@@ -57,3 +57,10 @@ variable "max_memory" {
   description = "Max memory per container"
   type        = string
 }
+
+# RBAC
+
+variable "sa_name" {
+  description = "service account name"
+  type = string
+}

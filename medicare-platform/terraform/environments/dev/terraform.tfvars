@@ -19,3 +19,7 @@ default_request_cpu = "100m"
 default_request_memory = "128Mi"
 max_cpu = "2"
 max_memory = "1Gi"
+
+# RBAC
+
+sa_name = "medicare-dev-sa"

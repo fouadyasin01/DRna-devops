@@ -14,3 +14,10 @@ module "namespace" {
   max_cpu = var.max_cpu
   max_memory = var.max_memory
 }
+
+module "rbac" {
+  source = "../../modules/rbac"
+
+  namespace            = module.namespace.namespace_name
+  service_account_name = var.sa_name
+}
