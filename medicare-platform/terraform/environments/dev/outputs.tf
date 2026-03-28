@@ -6,12 +6,12 @@ output "namespace_name" {
 # Resource quota
 
 output "resource_quota_dev_namespace" {
-  description = " resource quota for dev namespace"
+  description = "Resource quota for dev namespace"
   value = module.namespace.resource_quota
 }
 
 
-# Limit_Range
+# LimitRange
 
 output "limit_range_dev_namespace" {
   description = "LimitRange configuration for dev namespace"
@@ -20,11 +20,7 @@ output "limit_range_dev_namespace" {
 
 # RBAC
 
-output "service_account_dev_namespace" {
-  description = "ServiceAccount details for dev namespace"
-
-  value = {
-    name      = module.rbac.service_account_name
-    namespace = module.rbac.service_account_namespace
-  }
+output "rbac_dev_namespace" {
+  description = "RBAC configuration for dev namespace"
+  value       = module.rbac.rbac
 }
