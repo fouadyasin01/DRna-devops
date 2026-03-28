@@ -24,3 +24,14 @@ output "rbac_dev_namespace" {
   description = "RBAC configuration for dev namespace"
   value       = module.rbac.rbac
 }
+
+
+# NetworkPolicy
+
+output "network_policy_dev_namespace" {
+  description = "NetworkPolicy configuration for dev namespace"
+
+  value = {
+    default_deny = module.network_policy.default_deny_policy_name
+  }
+}
