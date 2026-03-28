@@ -9,3 +9,21 @@ resource "kubernetes_service_account_v1" "this" {
     }
   }
 }
+
+
+resource "kubernetes_role_v1" "this" {
+  metadata {
+    name      = var.role_name
+    namespace = var.namespace
+  }
+
+  dynamic "rule" {
+    for_each = var.rules
+
+    content {
+      api_groups = rule.value.api_groups
+      resources  = rule.value.resources
+      verbs      = rule.value.verbs
+    }
+  }
+}

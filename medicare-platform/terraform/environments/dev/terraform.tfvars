@@ -23,3 +23,13 @@ max_memory = "1Gi"
 # RBAC
 
 sa_name = "medicare-dev-sa"
+
+role_name = "medicare-dev-role"
+
+rules = [
+  {
+    api_groups = [""]
+    resources  = ["pods"]
+    verbs      = ["get"]
+  }
+]

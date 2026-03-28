@@ -20,4 +20,6 @@ module "rbac" {
 
   namespace            = module.namespace.namespace_name
   service_account_name = var.sa_name
+  role_name = var.role_name
+  rules = var.rules
 }
