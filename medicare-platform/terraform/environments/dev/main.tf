@@ -23,3 +23,9 @@ module "rbac" {
   role_name = var.role_name
   rules = var.rules
 }
+
+module "network_policy" {
+  source = "../../modules/network-policy"
+
+  namespace = module.namespace.namespace_name
+}
