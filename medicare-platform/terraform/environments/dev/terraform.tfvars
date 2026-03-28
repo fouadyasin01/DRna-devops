@@ -2,9 +2,20 @@
 environment    = "dev"
 
 labels = {
-  project:  "medicare"
+  project =  "medicare"
 }
+
+# Resource quota
 
 memory_quota = "2Gi"
 cpu_quota = "2"
 max_pods = "10"
+
+# LimitRange
+
+default_cpu = "500m"
+default_memory = "256Mi"
+default_request_cpu = "100m"
+default_request_memory = "128Mi"
+max_cpu = "2"
+max_memory = "1Gi"
