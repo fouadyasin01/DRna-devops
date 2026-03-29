@@ -25,7 +25,7 @@ module "rbac" {
 }
 
 module "network_policy" {
-  source = "../../modules/network-policy"
+  source = "../../modules/netpol"
 
   namespace = module.namespace.namespace_name
 }
