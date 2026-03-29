@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: medicare-dev
+  labels:
+    environment: dev
+    managed-by: kubectl
+    project: medicare
+    team: platform
