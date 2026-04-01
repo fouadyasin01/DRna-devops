@@ -51,9 +51,9 @@ These components ensure security, stability, and compliance in a healthcare envi
 
 ---
 
-## Terraform (Primary Approach)
+## Terraform Architecture
 
-Terraform is used to declaratively manage platform infrastructure.
+Terraform is used to declaratively provision and manage the Kubernetes platform infrastructure across multiple environments.
 
 ### Environments
 
@@ -64,7 +64,7 @@ Terraform is used to declaratively manage platform infrastructure.
 Each environment:
 - Uses shared modules  
 - Is configured via `terraform.tfvars`  
-- Produces isolated Kubernetes resources  
+- Produces isolated Kubernetes resources 
 
 ### Usage
 
@@ -86,9 +86,30 @@ Example:
 
 ---
 
-## Terraform Plan (Docker Execution)
+
+## Baseline Infrastructure State
+
+Before running `terraform plan` and applying any changes, the platform was already provisioned using Terraform with the following resources.
+
+This baseline state serves as the reference for:
+
+- Terraform plan execution (Dockerized)  
+- PR-based infrastructure changes  
+
+![Baseline Resources](./docs/all-resources.jpeg)
+
+This confirms:
+- Namespace already exists  
+- ResourceQuota and LimitRange are configured  
+- Default-deny NetworkPolicy is applied  
+- RBAC resources (ServiceAccount, Role, RoleBinding) are present  
+
+---
+
+## Terraform Plan (Dockerized Execution)
 
 Terraform is executed inside a container to ensure a consistent and reproducible environment.
+
 
 #### Build Image
 ```bash
