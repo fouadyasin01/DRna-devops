@@ -197,10 +197,16 @@ plan-summary-dev.txt
 ### Pull Request Integration
 
 - The content of `plan-summary-dev.txt` is copied directly into the PR description  
-- This represents the **exact Terraform execution plan**  
-- No manual edits are made to the output  
+- This represents the **exact Terraform execution plan**, without state refresh and logs  
+- No manual edits are made to the output   
 
 ---
+
+![PR](./docs/pr-1.jpeg)
+![PR](./docs/pr-2.jpeg)
+
+![PR Files](./docs/pr-files.jpeg)
+
 
 ### What the Plan Shows
 
@@ -216,11 +222,6 @@ plan-summary-dev.txt
 - Ensures safe and reviewable updates  
 
 ---
-
-![PR](./docs/pr-1.jpeg)
-![PR](./docs/pr-2.jpeg)
-
-![PR Files](./docs/pr-files.jpeg)
 
 ---
 
