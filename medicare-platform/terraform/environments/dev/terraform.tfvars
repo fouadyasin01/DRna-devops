@@ -9,7 +9,7 @@ labels = {
 
 memory_quota = "2Gi"
 cpu_quota = "2"
-max_pods = "10"
+max_pods = "15"
 
 # LimitRange
 
@@ -30,6 +30,11 @@ rules = [
   {
     api_groups = [""]
     resources  = ["pods"]
+    verbs      = ["get"]
+  },
+  {
+    api_groups = ["apps"]
+    resources  = ["deployments"]
     verbs      = ["get"]
   }
 ]
