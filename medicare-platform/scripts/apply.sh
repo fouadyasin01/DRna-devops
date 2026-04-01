@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-ENV=${1:-dev}
+ENV=${1:?Usage: ./apply.sh <environment>}
 ENV_PATH="terraform/environments/$ENV"
 
 echo "Applying Terraform for environment: $ENV"
@@ -24,13 +24,19 @@ terraform -chdir="$ENV_PATH" init -input=false
 # Validate configuration
 terraform -chdir="$ENV_PATH" validate
 
-# Apply saved plan if exists
+echo ""
+echo "========== Terraform Apply =========="
+
+# Apply saved plan if exists (preferred for CI)
 if [ -f "$ENV_PATH/tfplan" ]; then
-  echo "Applying saved plan"
+  echo "Applying previously generated plan (tfplan)..."
   terraform -chdir="$ENV_PATH" apply -input=false tfplan
 else
-  echo "No saved plan found, applying directly"
+  echo "No saved plan found. Applying directly..."
   terraform -chdir="$ENV_PATH" apply -auto-approve -input=false
 fi
+
+echo "===================================="
+echo ""
 
 echo "Apply completed successfully for $ENV"
