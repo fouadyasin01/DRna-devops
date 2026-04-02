@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medicare-portal
+  namespace: medicare
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: medicare-portal
+  template:
+    metadata:
+      labels:
+        app: medicare-portal
+    spec:
+      containers:
+      - name: portal
+        image: vanbasten01/portal:v3
+        ports:
+        - containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: medicare-config-portal
+        env:
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_PASSWORD
+              name: medicare-secret
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 5000
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /live
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10      
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
