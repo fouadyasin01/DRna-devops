@@ -33,22 +33,27 @@ These components ensure security, stability, and compliance in a healthcare envi
 ---
 
 ## Repository Structure
-
-```bash
-.
+```
 ├── terraform/                 # Infrastructure as Code (source of truth)
-│   ├── environments/          # dev, staging, prod configurations
-│   └── modules/               # reusable Terraform modules
+│   ├── root/                  # Centralized Terraform configuration (main, providers, variables, outputs)
+│   ├── environments/          # Environment-specific configuration (dev, staging, prod)
+│   │   ├── dev/
+│   │   │   └── terraform.tfvars
+│   │   ├── staging/
+│   │   │   └── terraform.tfvars
+│   │   └── prod/
+│   │       └── terraform.tfvars
+│   └── modules/               # Reusable Terraform modules (namespace, rbac, netpol)
 │
 ├── platform-manifests-demo/   # Kubernetes manifests (comparison approach)
 │
 ├── docker/terraform/          # Reproducible Terraform execution environment
 │
-├── scripts/                   # Helper scripts (plan/apply)
+├── scripts/                   # Helper scripts (plan/apply/destroy with env support)
 │
 ├── docs/                      # Screenshots and documentation (workflow, PRs, outputs)
-```
 
+```
 ---
 
 ## Terraform Architecture
