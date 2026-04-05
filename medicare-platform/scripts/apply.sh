@@ -2,41 +2,38 @@
 set -euo pipefail
 
 ENV=${1:?Usage: ./apply.sh <environment>}
-ENV_PATH="terraform/environments/$ENV"
+
+ROOT_PATH="terraform/root"
+TFVARS_PATH="terraform/environments/$ENV/terraform.tfvars"
+STATE_PATH="../environments/$ENV/terraform.tfstate"
+PLAN_FILE="tfplan-$ENV"
 
 echo "Applying Terraform for environment: $ENV"
 
-# Validate environment exists
-if [ ! -d "$ENV_PATH" ]; then
-  echo "Error: Environment '$ENV' does not exist at $ENV_PATH"
+# Validate tfvars
+if [ ! -f "$TFVARS_PATH" ]; then
+  echo "Error: tfvars not found for '$ENV'"
   exit 1
 fi
 
-# Check Terraform is installed
-if ! command -v terraform >/dev/null 2>&1; then
-  echo "Error: Terraform is not installed"
-  exit 1
-fi
+# Init with correct backend (CRITICAL)
+terraform -chdir="$ROOT_PATH" init \
+  -reconfigure \
+  -backend-config="path=$STATE_PATH" \
+  -input=false
 
-# Initialize Terraform
-terraform -chdir="$ENV_PATH" init -input=false
+# Validate
+terraform -chdir="$ROOT_PATH" validate
 
-# Validate configuration
-terraform -chdir="$ENV_PATH" validate
-
-echo ""
-echo "========== Terraform Apply =========="
-
-# Apply saved plan if exists (preferred for CI)
-if [ -f "$ENV_PATH/tfplan" ]; then
-  echo "Applying previously generated plan (tfplan)..."
-  terraform -chdir="$ENV_PATH" apply -input=false tfplan
+# Apply (uses saved plan if exists)
+if [ -f "$ROOT_PATH/$PLAN_FILE" ]; then
+  terraform -chdir="$ROOT_PATH" apply "$PLAN_FILE"
 else
-  echo "No saved plan found. Applying directly..."
-  terraform -chdir="$ENV_PATH" apply -auto-approve -input=false
+  terraform -chdir="$ROOT_PATH" apply \
+    -var-file="../environments/$ENV/terraform.tfvars" \
+    -auto-approve \
+    -input=false
 fi
 
-echo "===================================="
 echo ""
-
-echo "Apply completed successfully for $ENV"
+echo "Apply completed for $ENV"

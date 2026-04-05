@@ -1,7 +1,7 @@
 
 module "namespace" {
   
-  source = "../../modules/namespace"
+  source = "../modules/namespace"
   environment = var.environment
   labels = var.labels
   cpu_quota = var.cpu_quota
@@ -16,7 +16,7 @@ module "namespace" {
 }
 
 module "rbac" {
-  source = "../../modules/rbac"
+  source = "../modules/rbac"
 
   namespace            = module.namespace.namespace_name
   service_account_name = var.sa_name
@@ -25,7 +25,7 @@ module "rbac" {
 }
 
 module "network_policy" {
-  source = "../../modules/netpol"
+  source = "../modules/netpol"
 
   namespace = module.namespace.namespace_name
 }
