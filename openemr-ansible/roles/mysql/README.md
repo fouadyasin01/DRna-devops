@@ -1,38 +1,40 @@
-Role Name
-=========
+# MySQL Role
 
-A brief description of the role goes here.
+## Description
+The `mysql` role installs and configures the MySQL database required for OpenEMR.
 
-Requirements
-------------
+---
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+## Responsibilities
 
-Role Variables
---------------
+- Install MySQL server
+- Ensure MySQL service is running
+- Install Python MySQL dependency (PyMySQL)
+- Create database
+- Create database user
+- Assign privileges to the user
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+---
 
-Dependencies
-------------
+## Variables
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+| Variable | Description |
+|----------|------------|
+| mysql_package | MySQL package name |
+| db_name | Database name |
+| db_user | Database username (from Vault) |
+| db_password | Database password (from Vault) |
 
-Example Playbook
-----------------
+---
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+## Security
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+- Uses Ansible Vault for database credentials
+- Restricts DB user access to localhost
 
-License
--------
+---
 
-BSD
+## Notes
 
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+- Uses unix socket authentication for root access
+- Fully idempotent

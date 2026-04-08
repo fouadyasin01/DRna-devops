@@ -1,38 +1,39 @@
-Role Name
-=========
+# OpenEMR Role
 
-A brief description of the role goes here.
+## Description
+The `openemr` role prepares the application environment by creating required directories and deploying configuration files.
 
-Requirements
-------------
+---
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+## Responsibilities
 
-Role Variables
---------------
+- Create application directory
+- Set proper ownership and permissions
+- Deploy environment configuration file using Jinja2 template
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+---
 
-Dependencies
-------------
+## Variables
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+| Variable | Description |
+|----------|------------|
+| openemr_dir | Application directory path |
+| openemr_env | Environment (dev, staging) |
+| db_host | Database host |
+| db_name | Database name |
+| db_user | Database user |
+| db_password | Database password |
 
-Example Playbook
-----------------
+---
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+## Templates
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+- `app.env.j2`: Generates environment configuration file
 
-License
--------
+---
 
-BSD
+## Notes
 
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+- Integrates with MySQL role
+- Uses variables from group_vars and Vault
+- Idempotent configuration

@@ -1,38 +1,37 @@
-Role Name
-=========
+# Common Role
 
-A brief description of the role goes here.
+## Description
+The `common` role configures the base system settings required for all servers. It ensures the system is secure, properly configured, and ready for application deployment.
 
-Requirements
-------------
+---
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+## Responsibilities
 
-Role Variables
---------------
+- Install essential system packages
+- Create and configure the devops user
+- Apply SSH hardening (disable root login, disable password authentication)
+- Configure SSH port
+- Enable and configure UFW firewall
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+---
 
-Dependencies
-------------
+## Variables
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+| Variable | Description | Default |
+|----------|------------|--------|
+| devops_user | User for administration and deployments | devops |
+| ssh_port | SSH port configuration | 22 |
 
-Example Playbook
-----------------
+---
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+## Security Considerations
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+- Root login is disabled
+- Password authentication is disabled
+- Only SSH port is allowed through firewall
 
-License
--------
+---
 
-BSD
+## Notes
 
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+This role is designed to be idempotent and safe to run multiple times without side effects.
