@@ -1,2 +1,21 @@
----
-# tasks file for roles/openemr
+- name: Create OpenEMR application directory
+  file:
+    path: "{{ openemr_dir }}"
+    state: directory
+    owner: "{{ devops_user }}"
+    group: "{{ devops_user }}"
+    mode: '0755'
+
+- name: Deploy application environment file
+  template:
+    src: app.env.j2
+    dest: "{{ openemr_dir }}/app.env"
+    owner: "{{ devops_user }}"
+    mode: '0644'
+
+- name: Ensure correct permissions on application directory
+  file:
+    path: "{{ openemr_dir }}"
+    state: directory
+    recurse: yes
+    owner: "{{ devops_user }}"
