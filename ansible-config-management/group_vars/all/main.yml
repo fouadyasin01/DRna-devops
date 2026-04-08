@@ -6,3 +6,5 @@ openemr_dir: /opt/openemr
 openemr_env: production
 db_host: localhost
 db_name: openemr
+
+mysql_package: mysql-server
