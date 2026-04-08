@@ -1,2 +1,63 @@
 ---
 # tasks file for roles/common
+#
+- name: Update apt cache (once per hour)
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install base packages
+  apt:
+    name:
+      - curl
+      - ufw
+    state: present
+
+- name: Ensure devops user exists
+  user:
+    name: "{{ devops_user }}"
+    groups: sudo
+    append: yes
+    shell: /bin/bash
+    state: present
+
+# -------------------------
+# SSH Hardening 
+# -------------------------
+
+- name: Disable root login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PermitRootLogin"
+    line: "PermitRootLogin no"
+    backup: yes
+  notify: Restart SSH
+
+- name: Disable password authentication
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PasswordAuthentication"
+    line: "PasswordAuthentication no"
+    backup: yes
+  notify: Restart SSH
+
+- name: Set SSH port
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?Port"
+    line: "Port {{ ssh_port }}"
+    backup: yes
+  notify: Restart SSH
+
+# -------------------------
+# Firewall
+# -------------------------
+
+- name: Allow SSH through firewall
+  ufw:
+    rule: allow
+    port: "{{ ssh_port }}"
+
+- name: Ensure UFW is enabled
+  ufw:
+    state: enabled
