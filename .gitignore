@@ -35,3 +35,6 @@ secrets.yaml
 # Temporary files
 *.tmp
 *.bak
+
+# ansible
+.vault_pass.txt
