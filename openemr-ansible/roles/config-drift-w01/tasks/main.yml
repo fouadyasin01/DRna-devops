@@ -1,0 +1,46 @@
+- name: "Fix DB host configuration (W01: wrong hostname caused outage)"
+  lineinfile:
+    path: /etc/medicare/config.php
+    regexp: '^\$db_host\s*='
+    line: '$db_host = "{{ medicare_db_host }}";'
+    backup: yes
+
+- name: "Set secure permissions on config file (W01: sensitive data exposure)"
+  file:
+    path: /etc/medicare/config.php
+    mode: '0640'
+
+- name: "Set correct permissions on log directory (W01: inconsistent logging setup)"
+  file:
+    path: /var/log/medicare
+    state: directory
+    mode: '0755'
+
+- name: "Disable root login (W01: weak security model)"
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PermitRootLogin"
+    line: "PermitRootLogin no"
+  notify: Restart SSH
+
+- name: "Disable password authentication (W01: insecure access)"
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PasswordAuthentication"
+    line: "PasswordAuthentication no"
+  notify: Restart SSH
+
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+
+- name: "Allow SSH through firewall (W01: missing access control)"
+  ufw:
+    rule: allow
+    port: 22
+
+- name: "Ensure UFW is enabled (W01: firewall not enforced)"
+  ufw:
+    state: enabled
