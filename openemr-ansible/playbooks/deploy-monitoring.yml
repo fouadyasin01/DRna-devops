@@ -1,0 +1,6 @@
+- name: Deploy health check monitoring
+  hosts: all
+  become: yes
+
+  roles:
+    - health_check

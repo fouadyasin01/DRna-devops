@@ -1,0 +1,9 @@
+---
+- name: Teardown health check monitoring
+  hosts: all
+  become: yes
+
+  roles:
+    - role: health_check
+      vars:
+        state: absent
