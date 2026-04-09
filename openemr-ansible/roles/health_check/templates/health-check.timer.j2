@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Health Check every minute
+
+[Timer]
+OnBootSec=30
+OnUnitActiveSec=60
+Unit={{ service_name }}.service
+
+[Install]
+WantedBy=timers.target
