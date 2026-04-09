@@ -1,0 +1,9 @@
+---
+- name: Simulate OpenEMR API failure for monitoring validation
+  hosts: all
+  become: yes
+
+  roles:
+    - role: openemr
+      vars:
+        state: absent
