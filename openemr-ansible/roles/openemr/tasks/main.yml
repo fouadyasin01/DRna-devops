@@ -1,3 +1,7 @@
+# -------------------------
+# OpenEMR base setup
+# -------------------------
+
 - name: Create OpenEMR application directory
   file:
     path: "{{ openemr_dir }}"
@@ -19,3 +23,29 @@
     state: directory
     recurse: yes
     owner: "{{ devops_user }}"
+
+# -------------------------
+# Openemr API to test monitoring)
+# -------------------------
+
+- name: Copy openemr API script
+  copy:
+    src: openemr-api.py
+    dest: "{{ openemr_dir }}/openemr-api.py"
+    owner: "{{ devops_user }}"
+    mode: '0755'
+  notify: Restart openemr-api
+
+- name: Deploy systemd service for medicare API
+  template:
+    src: openemr-api.service.j2
+    dest: /etc/systemd/system/openemr-api.service
+  notify:
+    - Reload systemd
+    - Restart openemr-api
+
+- name: Ensure opememr API service is enabled and running
+  systemd:
+    name: openemr-api
+    state: started
+    enabled: yes

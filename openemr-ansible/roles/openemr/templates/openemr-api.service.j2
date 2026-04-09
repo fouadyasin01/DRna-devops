@@ -1,0 +1,13 @@
+[Unit]
+Description=MediCare+ Health API
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 {{ openemr_dir }}/openemr-api.py
+Restart=always
+RestartSec=3
+User={{ devops_user }}
+
+[Install]
+WantedBy=multi-user.target
