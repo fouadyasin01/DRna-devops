@@ -2,17 +2,24 @@
 
 ## Overview
 
-This project demonstrates a production-oriented DevOps implementation
-centered around Ansible as the primary automation engine. It covers the
-full lifecycle of infrastructure provisioning, configuration management,
-application deployment, monitoring, alerting, and failure validation.
+This project showcases a production-grade DevOps implementation centered around Ansible as the primary automation engine.
 
-The system reflects real-world practices by emphasizing idempotency,
-modular role-based architecture, environment separation, and
-observability-driven operations.
+It delivers two complementary capabilities:
+
+### 1. Platform Automation & Observability
+- End-to-end infrastructure provisioning
+- Application deployment (OpenEMR)
+- Monitoring and alerting system
+- Failure simulation and validation
+
+### 2. Incident Remediation & Configuration Drift Management
+- Real-world incident resolution implemented as code
+- Automated correction of misconfigurations
+- Enforcement of security and system consistency
+
+The system reflects real-world engineering practices by emphasizing idempotency, modular architecture, environment consistency, and observability-driven operations.
 
 ------------------------------------------------------------------------
-
 
 ## Architecture
 
@@ -26,23 +33,25 @@ The system is fully orchestrated using Ansible, providing a declarative and idem
 
 **Playbooks**
 - `site.yml` — end-to-end platform deployment (infrastructure and application)
-- `deploy_monitoring.yml` — provisioning of the monitoring and alerting system
+- `deploy_monitoring.yml` — monitoring and alerting setup
 - `teardown_monitoring.yml` — controlled removal of monitoring components
-- `simulate_openemr_failure.yml` — intentional service disruption to validate observability and alerting
+- `simulate_openemr_failure.yml` — failure injection for observability validation
+- `fix_w01_issues.yml` — automated incident remediation and drift correction
 
 **Roles**
-- `common` — baseline system configuration and hardening (SSH, firewall, user management)
+- `common` — system hardening (SSH, firewall, user management)
 - `docker` — container runtime installation and configuration
-- `mysql` — database provisioning and service management
-- `openemr` — application deployment, including API service exposure
-- `health_check` — monitoring implementation (health checks, scheduling, alerting)
+- `mysql` — database provisioning and lifecycle management
+- `openemr` — application deployment and service exposure
+- `health_check` — monitoring system (health checks, scheduling, alerting)
+- `config-drift-w01` — incident remediation and configuration enforcement
 
-This layer provides:
+This layer ensures:
 
 - **Idempotency** — safe re-execution without unintended changes  
-- **Modularity** — clear separation of responsibilities through roles  
+- **Modularity** — clear separation of responsibilities  
 - **Reproducibility** — consistent environments across deployments  
-- **Operational Control** — ability to deploy, monitor, and simulate failures through code  
+- **Operational Control** — full lifecycle management via code  
 
 ---
 
@@ -58,9 +67,9 @@ This layer represents the execution environment where application and monitoring
   - MySQL database provisioned and managed independently  
 
 - **Monitoring System**
-  - `health-check.service` (oneshot execution unit)  
+  - `health-check.service` (oneshot execution)  
   - `health-check.timer` (scheduled execution)  
-  - Python health check script running in an isolated virtual environment  
+  - Python health check script (isolated virtual environment)  
 
 ---
 
@@ -78,34 +87,41 @@ health-check.timer → health-check.service → health check script → `/health
 The system includes built-in validation through controlled failure scenarios:
 
 - Failure is simulated using Ansible  
-- The OpenEMR service is intentionally stopped  
-- The monitoring system detects the failure and triggers alerts  
-- Recovery is verified by restoring the service  
-
+- OpenEMR service is intentionally stopped  
+- Monitoring detects the failure and triggers alerts  
+- Recovery is validated by restoring the service  
 
 ------------------------------------------------------------------------
 
+
 ## Usage
 
-Deploy full platform:
+### Deploy Full Platform
 ```
 ansible-playbook playbooks/site.yml --vault-pass-file .vault_pass.txt
 ```
 
-Deploy monitoring:
+### Deploy Monitoring
 ```
 ansible-playbook playbooks/deploy_monitoring.yml --vault-pass-file .vault_pass.txt
 ```
 
-Simulate failure:
+### Simulate Failure
 ```
 ansible-playbook playbooks/simulate_openemr_failure.yml --vault-pass-file .vault_pass.txt
 ```
 
-Teardown monitoring:
+### Teardown Monitoring
 ```
 ansible-playbook playbooks/teardown_monitoring.yml --vault-pass-file .vault_pass.txt
 ```
+
+### Incident Remediation
+
+```
+ansible-playbook playbooks/fix_w01_issues.yml --vault-pass-file .vault_pass.txt
+```
+
 ------------------------------------------------------------------------
 
 ## Validation: Idempotency and Observability
@@ -198,6 +214,60 @@ The alerting system is state-aware, ensuring alerts are triggered only
 on status transitions.
 
 ------------------------------------------------------------------------
+
+## Incident Response & Automation (Real Case Study)
+
+As part of this project, a real production-like incident was reproduced and resolved using Ansible.
+
+###  Incident
+
+Patient portal outage caused by database connectivity failure.
+
+---
+
+###  Root Cause
+
+- Incorrect database hostname in `/etc/medicare/config.php`  
+- Configuration drift between expected and actual system state  
+- Absence of centralized configuration management  
+
+---
+
+###  Automated Remediation
+
+The issue was addressed using Ansible by implementing a dedicated role:
+
+- **Role:** `config-drift-w01`  
+- **Playbook:** `fix_w01_issues.yml`  
+
+#### Fixes Applied
+
+- Corrected database hostname  
+- Enforced secure file permissions  
+- Applied SSH hardening (disabled root login & password authentication)  
+- Ensured firewall configuration (UFW)  
+
+---
+
+###  Validation
+
+- **First run:** configuration corrected (`changed`)  
+- **Second run:** no changes (`ok`) confirming idempotency  
+
+ Detailed prediction and validation:  
+`docs/PREDICTION-W01.md`
+
+---
+
+###  Outcome
+
+- Configuration drift eliminated  
+- System state standardized and reproducible  
+- Incident resolution fully automated and reusable  
+
+##### This demonstrates how infrastructure issues can be systematically prevented and resolved using Infrastructure as Code.
+------------------------------------------------------------------------
+
 
 ## Secrets Management
 
