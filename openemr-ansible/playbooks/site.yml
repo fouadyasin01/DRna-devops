@@ -4,6 +4,4 @@
 
   roles:
     - role: common
-    - role: docker
-    - role: mysql
     - role: openemr

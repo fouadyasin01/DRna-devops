@@ -40,8 +40,6 @@ The system is fully orchestrated using Ansible, providing a declarative and idem
 
 **Roles**
 - `common` — system hardening (SSH, firewall, user management)
-- `docker` — container runtime installation and configuration
-- `mysql` — database provisioning and lifecycle management
 - `openemr` — application deployment and service exposure
 - `health_check` — monitoring system (health checks, scheduling, alerting)
 - `config-drift-w01` — incident remediation and configuration enforcement
