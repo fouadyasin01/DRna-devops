@@ -1,0 +1,17 @@
+replicaCount: 3
+
+image:
+  tag: "1.1"
+
+
+service:
+  name: portal-prod
+
+
+resources:
+  requests:
+    cpu: 300m
+    memory: 256Mi
+  limits:
+    cpu: 600m
+    memory: 512Mi

@@ -1,0 +1,17 @@
+replicaCount: 2
+
+image:
+  tag: bf2f14c2
+
+
+
+service:
+  name: portal-dev
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

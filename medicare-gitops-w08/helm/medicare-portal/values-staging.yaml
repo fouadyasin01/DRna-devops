@@ -1,0 +1,15 @@
+replicaCount: 2
+
+image:
+  tag: 685a292a
+
+service:
+  name: portal-staging
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 128Mi
+  limits:
+    cpu: 400m
+    memory: 256Mi
