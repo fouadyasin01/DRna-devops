@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-init
+
+data:
+  01-init-db.sh: |
+{{ .Files.Get "files/scripts/01-init-db.sh" | indent 4 }}
+
+  02-replication.sh: |
+{{ .Files.Get "files/scripts/02-replication.sh" | indent 4 }}
