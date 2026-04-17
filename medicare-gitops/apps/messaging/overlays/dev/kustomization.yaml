@@ -9,4 +9,4 @@ namespace: medicare
 images:
 - name: ghcr.io/fouadyasin01/messaging-service
   newName: ghcr.io/fouadyasin01/messaging-service
-  newTag: 67a9caf5
+  newTag: fd482369
