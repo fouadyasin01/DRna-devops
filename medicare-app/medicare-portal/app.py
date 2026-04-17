@@ -6,7 +6,7 @@ import socket
 from flask import Flask, jsonify, request
 import mysql.connector
 
-APP_VERSION = "2.4.0 NEW"
+APP_VERSION = "2.3.0 NEW"
 
 app = Flask(__name__)
 
@@ -81,7 +81,7 @@ def index():
         </style>
     </head>
     <body>
-        <h1>🏥 MediCare+ Portal      "Portal Dev  Environment Image"</h1>
+        <h1>🏥 MediCare+ Portal      "Portal 'Staging'  Environment Image"</h1>
         <div class="version">Version: {APP_VERSION}</div>
         <p>Pod: {socket.gethostname()}</p>
     </body>
