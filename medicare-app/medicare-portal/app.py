@@ -81,7 +81,7 @@ def index():
         </style>
     </head>
     <body>
-        <h1>🏥 MediCare+ Portal  NEW VERSION</h1>
+        <h1>🏥 MediCare+ Portal  "Prod Environment"</h1>
         <div class="version">Version: {APP_VERSION}</div>
         <p>Pod: {socket.gethostname()}</p>
     </body>
