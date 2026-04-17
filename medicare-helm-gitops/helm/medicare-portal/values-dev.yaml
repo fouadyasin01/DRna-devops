@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  tag: bf2f14c2
+  tag: "fd482369"
 
 
 

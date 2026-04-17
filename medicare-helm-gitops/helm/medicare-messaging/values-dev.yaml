@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  tag: "5bf4b06e"
+  tag: "fd482369"
 
 
 service:

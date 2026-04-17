@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  tag: 685a292a
+  tag: "d431530f"
 
 service:
   name: portal-staging
