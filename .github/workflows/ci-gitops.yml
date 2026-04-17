@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - week-05
+      - gitops-ci-cd 
     paths:
       - 'medicare-app/medicare-portal/**'
       - 'medicare-app/messaging-service/**'
