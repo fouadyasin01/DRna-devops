@@ -51,9 +51,9 @@ spec:
       project: default
 
       source:
-        repoURL: https://github.com/fouadyasin01/helm
-        targetRevision: HEAD
-        path: medicare-gitops-w08/helm/{{app}}
+        repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
+        targetRevision: week-08
+        path: medicare-helm-gitops/helm/{{app}}
 
         helm:
           valueFiles:
