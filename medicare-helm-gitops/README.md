@@ -135,7 +135,7 @@ Terraform provisions foundational infrastructure components:
 
 
 ## Repository Structure
-
+```
 terraform/          # infrastructure as code layer (provisions namespaces, RBAC, Gateway)
   modules/          # reusable Terraform components (namespace, rbac, gateway, etc.)
   environments/     # environment-specific configs (dev, staging, prod) with isolated state
@@ -151,7 +151,7 @@ argocd/            # GitOps delivery layer
   applicationset.yaml   # dynamically generates apps across environments and services (matrix strategy)
                         # applies sync waves for ordered deployment (mysql → messaging → portal → routing)
                         # injects environment-specific Helm values (values-dev.yaml, etc.)
-
+```
 ---
 
 ## Key Highlights
