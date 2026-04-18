@@ -1,0 +1,12 @@
+state: present
+
+app_dir: /opt/health-check
+venv_path: "{{ app_dir }}/venv"
+service_name: health-check
+config_path: "{{ app_dir }}/config.yaml"
+script_path: "{{ app_dir }}/health_check.py"
+
+app_files:
+  - health_check.py
+  - config.yaml
+  - requirements.txt

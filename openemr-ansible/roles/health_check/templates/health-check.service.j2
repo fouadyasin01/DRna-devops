@@ -1,0 +1,11 @@
+[Unit]
+Description=Health Check Service
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ app_dir }}
+ExecStart={{ venv_path }}/bin/python {{ script_path }} --config {{ config_path }}
+
+[Install]
+WantedBy=multi-user.target

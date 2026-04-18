@@ -1,0 +1,67 @@
+# -------------------------
+# OpenEMR base setup (PRESENT)
+# -------------------------
+
+- name: Create OpenEMR application directory
+  file:
+    path: "{{ openemr_dir }}"
+    state: directory
+    owner: "{{ devops_user }}"
+    group: "{{ devops_user }}"
+    mode: '0755'
+  when: state == "present"
+
+- name: Deploy application environment file
+  template:
+    src: app.env.j2
+    dest: "{{ openemr_dir }}/app.env"
+    owner: "{{ devops_user }}"
+    mode: '0644'
+  when: state == "present"
+
+- name: Ensure correct permissions on application directory
+  file:
+    path: "{{ openemr_dir }}"
+    state: directory
+    recurse: yes
+    owner: "{{ devops_user }}"
+  when: state == "present"
+
+# -------------------------
+# Medicare API (PRESENT)
+# -------------------------
+
+- name: Copy openemr API script
+  copy:
+    src: openemr-api.py
+    dest: "{{ openemr_dir }}/openemr-api.py"
+    owner: "{{ devops_user }}"
+    mode: '0755'
+  notify: Restart openemr-api
+  when: state == "present"
+
+- name: Deploy systemd service for openemr API
+  template:
+    src: openemr-api.service.j2
+    dest: /etc/systemd/system/openemr-api.service
+  notify:
+    - Reload systemd
+    - Restart openemr-api
+  when: state == "present"
+
+- name: Ensure openemr API service is enabled and running
+  systemd:
+    name: openemr-api
+    state: started
+    enabled: yes
+  when: state == "present"
+
+# -------------------------
+# FAILURE SIMULATION (ABSENT)
+# -------------------------
+
+- name: Stop openemr API service (simulate failure for monitoring)
+  systemd:
+    name: openemr-api
+    state: stopped
+  when: state == "absent"

@@ -1,0 +1,8 @@
+- name: Fix Week 01 Linux issues (Incident-driven remediation)
+  hosts: localhost 
+  become: yes
+  connection: local
+  vars:
+    medicare_db_host: db-server
+  roles:
+    - config-drift

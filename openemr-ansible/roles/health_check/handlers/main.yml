@@ -1,0 +1,8 @@
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Restart health-check
+  systemd:
+    name: "{{ service_name }}.service"
+    state: restarted

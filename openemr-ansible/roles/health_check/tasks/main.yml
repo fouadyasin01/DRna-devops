@@ -1,0 +1,120 @@
+---
+# =========================
+# DEPLOY (state = present)
+# =========================
+- name: Deploy health check
+  when: state == "present"
+  block:
+
+    - name: Create app directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Copy application files
+      copy:
+        src: "{{ item }}"
+        dest: "{{ app_dir }}/{{ item }}"
+        mode: '0644'
+      loop: "{{ app_files }}"
+      notify: Restart health-check
+
+    - name: Ensure python3-venv is installed
+      apt:
+        name: python3-venv
+        state: present
+        update_cache: yes
+
+    - name: Create virtual environment
+      command: python3 -m venv "{{ venv_path }}"
+      args:
+        creates: "{{ venv_path }}"
+
+    - name: Install Python dependencies
+      pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ venv_path }}"
+      notify: Restart health-check
+
+    #  Service (oneshot job)
+    - name: Deploy systemd service file
+      template:
+        src: health-check.service.j2
+        dest: "/etc/systemd/system/{{ service_name }}.service"
+        mode: '0644'
+
+    #  Timer (scheduler)
+    - name: Deploy systemd timer
+      template:
+        src: health-check.timer.j2
+        dest: "/etc/systemd/system/{{ service_name }}.timer"
+        mode: '0644'
+
+    #  Always reload systemd (critical)
+    - name: Reload systemd daemon
+      systemd:
+        daemon_reload: yes
+
+    #  Enable and start timer
+    - name: Enable and start health-check timer
+      systemd:
+        name: "{{ service_name }}.timer"
+        state: started
+        enabled: yes
+
+
+# =========================
+# DESTROY (state = absent)
+# =========================
+- name: Remove health check
+  when: state == "absent"
+  block:
+
+    #  Stop & disable timer (primary controller)
+    - name: Stop timer
+      systemd:
+        name: "{{ service_name }}.timer"
+        state: stopped
+      failed_when: false
+
+    - name: Disable timer
+      systemd:
+        name: "{{ service_name }}.timer"
+        enabled: no
+      failed_when: false
+
+    #  Stop & disable service (safety cleanup)
+    - name: Stop service (if running)
+      systemd:
+        name: "{{ service_name }}.service"
+        state: stopped
+      failed_when: false
+
+    - name: Disable service (if enabled)
+      systemd:
+        name: "{{ service_name }}.service"
+        enabled: no
+      failed_when: false
+
+    #  Remove unit files
+    - name: Remove timer file
+      file:
+        path: "/etc/systemd/system/{{ service_name }}.timer"
+        state: absent
+
+    - name: Remove service file
+      file:
+        path: "/etc/systemd/system/{{ service_name }}.service"
+        state: absent
+
+    #  Reload systemd
+    - name: Reload systemd daemon
+      systemd:
+        daemon_reload: yes
+
+    #  Remove application directory
+    - name: Remove app directory
+      file:
+        path: "{{ app_dir }}"
+        state: absent

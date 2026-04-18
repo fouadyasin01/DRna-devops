@@ -1,0 +1,13 @@
+http_endpoints:
+  - name: OpenEMR
+    url: http://localhost:8080/health
+    timeout: 5
+    response_time_threshold: 2
+
+alerting:
+  enabled: true
+  platform: discord
+  webhook_url: "ur Discord webhook url here"
+
+retries: 3
+retry_delay: 2

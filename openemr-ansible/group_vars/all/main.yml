@@ -1,0 +1,11 @@
+docker_package: docker.io
+devops_user: devops
+ssh_port: 22
+
+openemr_dir: /opt/openemr
+db_host: localhost
+db_name: openemr
+
+mysql_package: mysql-server
+
+state: present
