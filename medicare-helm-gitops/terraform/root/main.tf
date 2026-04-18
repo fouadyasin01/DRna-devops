@@ -30,12 +30,11 @@ module "network_policy" {
   source = "../modules/netpol"
 
   namespace = module.namespace.namespace_name
-  enable_netpol = var.environment == "prod"
+  enable_netpol = var.enable_gateway
 }
 
-module "gatewayclass" {
+module "gateway" {
   source = "../modules/gateway"
-
   enable_gateway      = var.environment == "dev"
 }
 

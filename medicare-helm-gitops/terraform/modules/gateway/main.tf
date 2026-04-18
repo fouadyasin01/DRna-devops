@@ -1,15 +1,3 @@
-##################################
-# Namespace
-##################################
-
-resource "kubernetes_namespace" "gateway_ns" {
-  count = var.enable_gateway ? 1 : 0
-
-  metadata {
-    name = local.gateway_namespace
-  }
-}
-
 
 
 ##################################
@@ -49,8 +37,4 @@ resource "kubernetes_manifest" "gateway" {
       ]
     }
   }
-
-  depends_on = [
-    kubernetes_namespace.gateway_ns
-  ]
 }

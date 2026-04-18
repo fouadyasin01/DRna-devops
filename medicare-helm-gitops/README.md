@@ -1,4 +1,6 @@
 # Medicare GitOps Helm
+> A Helm-based GitOps platform enabling multi-environment Kubernetes deployments through a single entry point using path-based routing and ArgoCD ApplicationSet
+
 ## Multi-Environment Kubernetes Deployment with Helm and ArgoCD ApplicationSet
 
 This project demonstrates a production-grade GitOps platform focused on Helm-based application packaging and scalable multi-environment deployments using ArgoCD ApplicationSet.
@@ -12,6 +14,19 @@ A single Gateway exposes multiple environments, enabling instant access to diffe
 This design allows consistent infrastructure while maintaining strict separation between environments and application versions.
 
 ---
+
+## Problem & Approach
+
+Managing multiple environments in Kubernetes often leads to duplicated infrastructure, inconsistent configurations, and complex exposure of services.
+
+This project solves these challenges by:
+
+- Using a **single Gateway** to expose all environments  
+- Leveraging **path-based routing** to isolate environments (/dev, /staging, /prod)  
+- Structuring applications as **independent Helm charts** with environment-specific values  
+- Automating deployments using **ArgoCD ApplicationSet**  
+
+This results in a scalable, consistent, and production-aligned GitOps workflow.
 
 ## Architecture Overview
 
@@ -64,6 +79,29 @@ This enables:
 - Direct comparison of application versions  
 - Simplified routing and reduced infrastructure overhead  
 
+## Live Routing Preview
+
+All environments are accessible through a single entry point using path-based routing.  
+Each request is routed to its corresponding environment and returns the expected application response.
+
+### Development (/dev)
+
+![dev portal](https://github.com/user-attachments/assets/7c2b0850-9df3-4b4a-b898-20cf9129f982)
+
+![dev messaging](https://github.com/user-attachments/assets/a1c394ca-c184-4b6a-9281-7cf4971167d6)
+
+### Staging (/staging)
+
+![staging portal](https://github.com/user-attachments/assets/09ebaf59-0c5d-441e-bfeb-70e688cb63e3)
+
+![staging messaging](https://github.com/user-attachments/assets/b12a80cd-de2d-4fad-89ed-e51415ac1d8c)
+
+### Production (/prod)
+
+![prod portal](https://github.com/user-attachments/assets/0dd2d5d1-9aa6-48f8-a376-776d809f097b)
+
+![prod messaging](https://github.com/user-attachments/assets/53e37d44-2789-43e5-a584-48dc1cde706a)
+
 ---
 
 ## Helm: Application Packaging Layer
@@ -103,10 +141,23 @@ It combines:
 
 This automatically generates all app × environment deployments without duplication.
 
+## ArgoCD Applications Overview
+
+All applications across environments are dynamically generated and managed using ApplicationSet.
+
+- 12 applications (4 services × 3 environments)  
+- All applications are **Synced** and **Healthy**
+
+![argocd apps 1](https://github.com/user-attachments/assets/925d0f12-0ac3-4acf-a041-4570b8a75e43)
+
+![argocd apps 2](https://github.com/user-attachments/assets/d99ece71-7ac8-4ab8-a297-db648307e9e9)
+
 
 ### Environment Awareness
 
 Each application uses its corresponding Helm values file (values-dev.yaml, etc.), enabling reusable templates with environment-specific configuration.
+
+---
 
 ### Key Capabilities
 
@@ -132,6 +183,42 @@ Terraform provisions foundational infrastructure components:
 - Runtime data extraction (NodePort)  
 
 ---
+## Deployment Overview
+
+This project is designed to run in a Kubernetes environment with pre-installed components and secure configuration.
+
+### Requirements
+
+- Kubernetes cluster (k3s, kind, or managed)
+- ArgoCD installed and configured
+- NGINX Gateway Controller installed
+- Access to private container registry (GHCR)
+- Environment-specific secrets configured (database credentials, registry tokens)
+
+---
+
+### Deployment Flow
+
+1. **Provision infrastructure (Terraform)**  
+   Creates namespaces, RBAC, Gateway, and NetworkPolicies per environment.
+
+2. **Apply ArgoCD ApplicationSet**  
+   Dynamically generates and deploys applications across environments using Helm.
+
+3. **Access applications via Gateway**  
+   Each environment is exposed through path-based routing:
+
+   - /dev/portal  
+   - /staging/portal  
+   - /prod/portal  
+
+---
+
+### Notes
+
+- This setup assumes pre-configured secrets for each environment  
+- Container images are stored in a private registry (GHCR)  
+- The platform is intended to reflect a production-like GitOps workflow rather than a local quick-start setup  
 
 
 ## Repository Structure
@@ -186,4 +273,11 @@ argocd/            # GitOps delivery layer
 
 ## Summary
 
-This project demonstrates how Helm and ArgoCD ApplicationSet can be used to build a scalable multi-environment Kubernetes platform where a single gateway enables controlled access to multiple application versions, while maintaining a clean separation between infrastructure provisioning and application delivery.
+This project demonstrates a production-oriented GitOps platform where:
+
+- Helm enables modular and reusable application design  
+- ArgoCD ApplicationSet ensures scalable multi-environment deployments  
+- A single Gateway provides unified access to multiple environments  
+- Path-based routing enables instant switching between application versions  
+
+The result is a clean, scalable, and extensible Kubernetes platform aligned with real-world DevOps practices.

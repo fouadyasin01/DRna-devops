@@ -43,4 +43,4 @@ enable_netpol = false
 #  gateway
 
 
-enable_gateway = true
+enable_gateway = false
