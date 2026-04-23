@@ -9,7 +9,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
-    targetRevision: week-05
+    targetRevision: gitops-ci-cd
     path: medicare-gitops/infrastructure
   destination:
     server: https://kubernetes.default.svc
