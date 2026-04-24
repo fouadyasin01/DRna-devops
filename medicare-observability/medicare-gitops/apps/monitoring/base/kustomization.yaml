@@ -2,3 +2,6 @@ resources:
   - prometheus-configmap.yaml
   - prometheus.yaml
   - node-exporter.yaml
+  - serviceaccount.yaml
+  - clusterrole.yaml
+  - clusterrolebinding.yaml
