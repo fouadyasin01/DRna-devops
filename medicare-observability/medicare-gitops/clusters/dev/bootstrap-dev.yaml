@@ -9,7 +9,7 @@ spec:
   source:
     repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
     targetRevision: week-09
-    path: medicare-gitops/argocd/applications/dev
+    path: medicare-observability/medicare-gitops/argocd/applications/dev
 
   destination:
     server: https://kubernetes.default.svc

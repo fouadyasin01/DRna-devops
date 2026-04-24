@@ -10,8 +10,8 @@ spec:
 
   source:
     repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
-    targetRevision: week-00
-    path: medicare-gitops/apps/gateway/overlays/dev
+    targetRevision: week-09
+    path: medicare-observability/medicare-gitops/apps/gateway/overlays/dev
 
   destination:
     server: https://kubernetes.default.svc
