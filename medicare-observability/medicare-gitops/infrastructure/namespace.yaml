@@ -5,3 +5,10 @@ metadata:
   labels:
     app.kubernetes.io/name: medicare-platform
     app.kubernetes.io/part-of: medicare
+---
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+
