@@ -1,3 +1,4 @@
 resources:
   - prometheus-configmap.yaml
   - prometheus.yaml
+  - node-exporter.yaml

@@ -17,3 +17,16 @@ data:
         static_configs:
           - targets:
               - localhost:9090
+      
+      - job_name: node-exporter
+        kubernetes_sd_configs:
+          - role: pod
+
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: node-exporter
+            action: keep
+
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: $1:9100
