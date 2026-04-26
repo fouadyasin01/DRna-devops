@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 MediCare+ Patient Portal
-Final Premium Portfolio Edition
 
 Features:
 - Beautiful HTML UI

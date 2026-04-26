@@ -1,12 +1,14 @@
 """
 MediCare+ Messaging Service
-
-Standalone microservice for patient messaging.
-Extracted from the main monolith for independent deployment.
+Standalone microservice for patient messaging
 """
+
 from flask import Flask
 import logging
 import os
+
+from prometheus_flask_exporter import PrometheusMetrics
+
 from app.messaging import messaging_bp
 from app.config import Config
 
@@ -16,27 +18,33 @@ logging.basicConfig(
 )
 
 def create_app(config_class=Config):
-    """Application factory"""
+
     app = Flask(__name__)
     app.config.from_object(config_class)
-    
-    # Register blueprints
+
+    # Prometheus Monitoring
+    metrics = PrometheusMetrics(app)
+
+    # Register blueprint
     app.register_blueprint(messaging_bp)
-    
-    # Health check endpoints
+
     @app.route('/health')
     def health():
-        return {'status': 'healthy', 'service': 'messaging'}
-    
+        return {
+            'status': 'healthy',
+            'service': 'messaging'
+        }
+
     @app.route('/live')
     def live():
         return {'status': 'alive'}
-    
+
     @app.route('/ready')
     def ready():
         return {'status': 'ready'}
-    
+
     return app
+
 
 if __name__ == '__main__':
     app = create_app()
