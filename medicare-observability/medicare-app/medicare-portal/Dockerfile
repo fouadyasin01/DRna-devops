@@ -57,4 +57,4 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
 
 # Start application with Gunicorn
-CMD ["gunicorn","--bind","0.0.0.0:5000","--workers","2","--access-logfile","-","--error-logfile","-","--log-level","info","--capture-output","--graceful-timeout","30","app:app"]
+CMD ["gunicorn","--bind","0.0.0.0:5000","--workers","1","--access-logfile","-","--error-logfile","-","--log-level","info","--capture-output","--graceful-timeout","30","app:app"]
