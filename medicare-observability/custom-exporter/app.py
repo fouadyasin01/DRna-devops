@@ -2,6 +2,15 @@ from prometheus_client import start_http_server, Counter, Gauge, Histogram
 import time
 import random
 import threading
+import logging
+
+# --------------------------------
+# Logging
+# --------------------------------
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s"
+)
 
 # --------------------------------
 # Metrics
@@ -32,24 +41,25 @@ REQUEST_LATENCY = Histogram(
 # --------------------------------
 
 def simulate_request():
-    start = time.time()
+    try:
+        duration = random.uniform(0.1, 0.8)
 
-    # normal requests
-    duration = random.uniform(0.1, 0.8)
+        # occasional slow requests
+        if random.randint(1, 8) == 1:
+            duration += random.uniform(0.5, 1.5)
 
-    # occasional slow requests
-    if random.randint(1, 8) == 1:
-        duration += random.uniform(0.5, 1.5)
+        time.sleep(duration)
 
-    time.sleep(duration)
+        # 10% failures
+        if random.randint(1, 10) == 1:
+            FAILED_REQUESTS.inc()
+        else:
+            REQUESTS_TOTAL.inc()
 
-    # 10% failures
-    if random.randint(1, 10) == 1:
-        FAILED_REQUESTS.inc()
-    else:
-        REQUESTS_TOTAL.inc()
+        REQUEST_LATENCY.observe(duration)
 
-    REQUEST_LATENCY.observe(duration)
+    except Exception as e:
+        logging.error(f"simulate_request failed: {e}")
 
 # --------------------------------
 # Worker
@@ -60,35 +70,40 @@ def worker():
     ACTIVE_SESSIONS.set(current_sessions)
 
     while True:
-        # gradual user activity changes
-        change = random.randint(-2, 3)
-        current_sessions += change
+        try:
+            # simulate user activity changes
+            change = random.randint(-2, 3)
+            current_sessions += change
 
-        # keep realistic range
-        current_sessions = max(5, min(current_sessions, 25))
+            current_sessions = max(5, min(current_sessions, 25))
+            ACTIVE_SESSIONS.set(current_sessions)
 
-        ACTIVE_SESSIONS.set(current_sessions)
+            # generate requests
+            requests_count = current_sessions * random.randint(1, 3)
 
-        # more sessions = more requests
-        requests_count = current_sessions * random.randint(1, 3)
+            for _ in range(requests_count):
+                simulate_request()
 
-        for _ in range(requests_count):
-            simulate_request()
+            time.sleep(1)
 
-        time.sleep(1)
+        except Exception as e:
+            logging.error(f"Worker loop failed: {e}")
+            time.sleep(1)  # avoid crash loop
 
 # --------------------------------
 # Main
 # --------------------------------
 
 if __name__ == "__main__":
-    print("MediCare+ Exporter running on :9105/metrics")
+    logging.info("MediCare+ Exporter running on :9105/metrics")
 
+    # Start Prometheus metrics server
     start_http_server(9105)
 
-    thread = threading.Thread(target=worker)
-    thread.daemon = True
+    # Start worker thread
+    thread = threading.Thread(target=worker, daemon=True)
     thread.start()
 
+    # Keep main thread alive
     while True:
         time.sleep(60)
