@@ -1,0 +1,6 @@
+routes:
+  portal:
+    service: portal-dev
+
+  messaging:
+    service: messaging-dev

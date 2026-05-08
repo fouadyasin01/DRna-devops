@@ -1,0 +1,17 @@
+replicaCount: 3
+
+image:
+  tag: "dc0a426e"
+
+
+service:
+  name: portal-prod
+
+
+resources:
+  requests:
+    cpu: 300m
+    memory: 256Mi
+  limits:
+    cpu: 600m
+    memory: 512Mi
