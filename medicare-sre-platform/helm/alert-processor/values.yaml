@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/fouadyasin01/alert-processor
-  tag: a7b12d41
+  tag: f92abe38
   pullPolicy: Always
 
 service:
