@@ -1,3 +1,4 @@
+import subprocess
 from fastapi import APIRouter
 
 from app.models.grafana import GrafanaWebhookPayload
@@ -58,6 +59,53 @@ async def grafana_webhook(payload: GrafanaWebhookPayload):
         for log in logs:
 
             print(log)
+
+        #
+        # Runbook automation
+        #
+
+        runbook = alert.labels.get(
+            "runbook"
+        )
+
+        automation = alert.labels.get(
+            "automation"
+        )
+
+        namespace = alert.labels.get(
+            "namespace"
+        )
+
+        pod = alert.labels.get(
+            "pod"
+        )
+
+        if (
+            automation == "enabled"
+            and runbook == "pod-restart"
+            and namespace
+            and pod
+        ):
+
+            print("===================================")
+
+            print(
+                "RUNBOOK AUTOMATION TRIGGERED"
+            )
+
+            print("===================================")
+
+            command = [
+                "python",
+                "app/services/runbooks/podcrash.py",
+                "--namespace",
+                namespace,
+                "--pod",
+                pod,
+                "--dry-run"
+            ]
+
+            subprocess.run(command)
 
         incident = {
             "status": alert.status,
