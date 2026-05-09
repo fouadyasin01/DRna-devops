@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+
+metadata:
+  name: alert-processor
+  namespace: argocd
+
+spec:
+  generators:
+    - list:
+        elements:
+          - name: alert-processor
+            namespace: monitoring
+            wave: "1"
+
+  template:
+    metadata:
+      name: '{{name}}'
+
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{wave}}'
+
+    spec:
+      project: default
+
+      source:
+        repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
+        targetRevision: week-10
+        path: medicare-sre-platform/helm/alert-processor
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+
+        syncOptions:
+          - CreateNamespace=true
