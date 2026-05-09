@@ -1,0 +1,70 @@
+name: alert-processor-ci
+
+concurrency:
+  group: alert-processor-ci
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - week-10
+
+    paths:
+      - 'medicare-sre-platform/alert-processor/**'
+
+
+jobs:
+
+  build-and-scan:
+
+    runs-on: ubuntu-latest
+
+    env:
+      GHCR_USER: fouadyasin01
+      SHORT_SHA: ""
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Login to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GHCR_PAT }}" | \
+          docker login ghcr.io \
+          -u ${{ env.GHCR_USER }} \
+          --password-stdin
+
+
+      - name: Set short commit SHA
+        run: |
+          echo "SHORT_SHA=${GITHUB_SHA::8}" >> $GITHUB_ENV
+
+
+      - name: Build alert processor image
+        run: |
+          docker build \
+            -t ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }} \
+            ./medicare-sre-platform/alert-processor
+
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL
+
+
+      - name: Push alert processor image
+        run: |
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
