@@ -56,12 +56,14 @@ jobs:
 
 
       - name: Run Trivy vulnerability scan
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
+          scan-type: image
           image-ref: ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
           format: table
           exit-code: 1
           severity: CRITICAL
+          scanners: vuln
 
 
       - name: Push alert processor image
