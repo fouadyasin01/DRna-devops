@@ -27,7 +27,7 @@ jobs:
       SHORT_SHA: ""
 
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
@@ -71,3 +71,26 @@ jobs:
         run: |
           docker push \
           ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+
+
+      - name: Update alert processor image tag
+        run: |
+          sed -i \
+            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            medicare-sre-platform/helm/alert-processor/values.yaml
+
+
+      - name: Commit GitOps changes
+        run: |
+
+          git config --global user.email "actions@github.com"
+          git config --global user.name "github-actions"
+
+          git add \
+            medicare-sre-platform/helm/alert-processor/values.yaml
+
+          git commit -m \
+            "ci(gitops): update alert-processor image tag to $SHORT_SHA" \
+            || echo "No changes"
+
+          git push
