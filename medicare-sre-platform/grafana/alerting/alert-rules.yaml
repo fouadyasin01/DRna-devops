@@ -1,0 +1,193 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: kubernetes-alerts
+      folder: sre-alerts
+      interval: 30s
+      rules:
+        - uid: eflk93yyryu4gc
+          title: Kubernetes Pod CrashLoopBackOff
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: eflj5vwr66hhcf
+              model:
+                editorMode: code
+                expr: "increase(\r\n  kube_pod_container_status_restarts_total{\r\n    namespace=~\"medicare-(dev|staging|prod)\"\r\n  }[5m]\r\n) > 2\r\nor vector(0)"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 30s
+          annotations:
+            description: Pod restart count exceeded safe threshold within 5 minutes. Automated remediation may restart the affected deployment after safety validation.
+            summary: Kubernetes pod experiencing excessive restarts
+          labels:
+            automation: enabled
+            environment: '{{ reReplaceAll "medicare-(.*)" "$$1" (index $$labels "namespace") }}'
+            namespace: '{{ $$labels.namespace }}'
+            pod: '{{ $$labels.pod }}'
+            runbook: pod-restart
+            severity: critical
+            team: sre
+          isPaused: false
+          notification_settings:
+            receiver: sre-alerts
+    - orgId: 1
+      name: sre-critical
+      folder: sre-alerts
+      interval: 2m
+      rules:
+        - uid: ffljegzx9wxs0f
+          title: Latency Burn Rate Critical
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: eflj5vwr66hhcf
+              model:
+                editorMode: code
+                expr: "(\r\n  (\r\n    (\r\n      sum by(namespace)(\r\n        rate(\r\n          flask_http_request_duration_seconds_bucket{\r\n            namespace=~\"medicare-(dev|staging|prod)\",\r\n            le=\"+Inf\",\r\n            path!=\"/metrics\",\r\n            path!=\"/live\",\r\n            path!=\"/ready\"\r\n          }[5m]\r\n        )\r\n      )\r\n      -\r\n      sum by(namespace)(\r\n        rate(\r\n          flask_http_request_duration_seconds_bucket{\r\n            namespace=~\"medicare-(dev|staging|prod)\",\r\n            le=\"0.5\",\r\n            path!=\"/metrics\",\r\n            path!=\"/live\",\r\n            path!=\"/ready\"\r\n          }[5m]\r\n        )\r\n      )\r\n    )\r\n    /\r\n    on(namespace)\r\n    sum by(namespace)(\r\n      rate(\r\n        flask_http_request_duration_seconds_bucket{\r\n          namespace=~\"medicare-(dev|staging|prod)\",\r\n          le=\"+Inf\",\r\n          path!=\"/metrics\",\r\n          path!=\"/live\",\r\n          path!=\"/ready\"\r\n        }[5m]\r\n      )\r\n    )\r\n  )\r\n)\r\n/ 0.05"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 10
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 2m
+          annotations:
+            dashboard_url: https://69ff006a6d7c05f30c6efed3-941607.node-eu-d241.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?orgId=1&from=now-6h&to=now&timezone=browser&viewPanel=9&var-query0={{ index $labels "namespace" }}
+            description: Latency SLO error budget is being consumed too quickly.
+            summary: Critical latency burn rate detected in {{ reReplaceAll "medicare-(.*)" "$1" (index $labels "namespace") }}
+          labels:
+            burn_type: fast
+            environment: '{{ reReplaceAll "medicare-(.*)" "$$1" (index $$labels "namespace") }}'
+            severity: critical
+            slo: availability
+            team: sre
+          isPaused: false
+          notification_settings:
+            receiver: sre-alerts
+        - uid: aflje29chcmwwe
+          title: Availability Fast Burn Critical
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: eflj5vwr66hhcf
+              model:
+                editorMode: code
+                expr: "(\r\n  1 -\r\n  (\r\n    sum by(namespace)(\r\n      rate(\r\n        flask_http_request_total{\r\n          namespace=~\"medicare-(dev|staging|prod)\",\r\n          status!~\"5..\"\r\n        }[5m]\r\n      )\r\n    )\r\n    /\r\n    sum by(namespace)(\r\n      rate(\r\n        flask_http_request_total{\r\n          namespace=~\"medicare-(dev|staging|prod)\"\r\n        }[5m]\r\n      )\r\n    )\r\n  )\r\n)\r\n/ (1 - 0.999)"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          annotations:
+            dashboard_url: https://69ff006a6d7c05f30c6efed3-941607.node-eu-d241.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?orgId=1&from=now-6h&to=now&timezone=browser&viewPanel=6&var-query0={{ index $labels "namespace" }}
+            description: Availability error budget is being consumed too quickly.
+            summary: Critical availability burn rate detected in {{ reReplaceAll "medicare-(.*)" "$1" (index $labels "namespace") }}
+          labels:
+            burn_type: fast
+            environment: '{{ reReplaceAll "medicare-(.*)" "$$1" (index $$labels "namespace") }}'
+            severity: critical
+            slo: availability
+            team: sre
+          isPaused: false
+          notification_settings:
+            receiver: sre-alerts
+
