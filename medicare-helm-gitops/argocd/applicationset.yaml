@@ -1,0 +1,72 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: medicare-appset
+  namespace: argocd
+
+spec:
+  generators:
+    - matrix:
+        generators:
+
+          #  Environments
+          - list:
+              elements:
+                - env: dev
+                  namespace: medicare-dev
+                  valuesFile: values-dev.yaml
+
+                - env: staging
+                  namespace: medicare-staging
+                  valuesFile: values-staging.yaml
+
+                - env: prod
+                  namespace: medicare-prod
+                  valuesFile: values-prod.yaml
+
+          #  Apps (charts)
+          - list:
+              elements:
+                - app: mysql
+                  wave: "0"
+
+                - app: medicare-messaging
+                  wave: "1"
+
+                - app: medicare-portal
+                  wave: "2"
+
+                - app: httproutes
+                  wave: "3"
+
+
+  template:
+    metadata:
+      name: '{{app}}-{{env}}'
+
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{wave}}'
+
+    spec:
+      project: default
+
+      source:
+        repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
+        targetRevision: week-08
+        path: medicare-helm-gitops/helm/{{app}}
+
+        helm:
+          valueFiles:
+            - '{{valuesFile}}'
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+
+        syncOptions:
+          - CreateNamespace=true

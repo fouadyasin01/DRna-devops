@@ -1,0 +1,16 @@
+replicaCount: 3
+
+image:
+  tag: "d431530f"
+
+
+service:
+  name: messaging-prod
+
+resources:
+  requests:
+    cpu: 300m
+    memory: 256Mi
+  limits:
+    cpu: 600m
+    memory: 512Mi

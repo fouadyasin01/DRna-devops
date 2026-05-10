@@ -1,0 +1,16 @@
+replicaCount: 2
+
+image:
+  tag: "d431530f"
+
+service:
+  name: messaging-staging
+
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 128Mi
+  limits:
+    cpu: 400m
+    memory: 256Mi
