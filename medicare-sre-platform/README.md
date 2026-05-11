@@ -23,6 +23,13 @@ Rather than focusing only on infrastructure provisioning, the project emphasizes
 
 ---
 
+### Platform Architecture Overview
+
+The platform combines GitOps delivery, SLO-driven observability, alert enrichment, incident routing, and automated remediation workflows across multiple Kubernetes environments.
+
+![Architecture Overview](./screenshots/architecture-sre.png)
+
+
 # Core Platform Capabilities
 
 ## Reliability Engineering
