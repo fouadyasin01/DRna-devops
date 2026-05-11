@@ -1,0 +1,19 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: prometheus-discovery
+
+rules:
+- apiGroups: [""]
+  resources:
+    - pods
+    - nodes
+    - nodes/proxy
+    - nodes/metrics
+    - services
+    - endpoints
+    - namespaces
+  verbs:
+    - get
+    - list
+    - watch

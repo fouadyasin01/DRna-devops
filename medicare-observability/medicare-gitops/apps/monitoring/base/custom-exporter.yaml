@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medicare-exporter
+  labels:
+    app: medicare-exporter
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: medicare-exporter
+  template:
+    metadata:
+      labels:
+        app: medicare-exporter
+    spec:
+      containers:
+        - name: medicare-exporter
+          image: ghcr.io/fouadyasin01/medicare-exporter:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9105
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: 9105
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: 9105
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: medicare-exporter
+  labels:
+    app: medicare-exporter
+spec:
+  type: ClusterIP
+  selector:
+    app: medicare-exporter
+  ports:
+    - name: metrics
+      port: 9105
+      targetPort: 9105

@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: infrastructure
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
+    targetRevision: week-09
+    path: medicare-observability/medicare-gitops/infrastructure
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: medicare
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
