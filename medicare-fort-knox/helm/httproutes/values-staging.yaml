@@ -1,0 +1,21 @@
+gateway:
+  name: medicare-gateway
+  namespace: nginx-gateway
+
+namespace: medicare-staging
+
+portal:
+  service: portal-staging
+  path: /staging/portal
+  rewrite: /
+
+messaging:
+  service: messaging-staging
+
+  messages:
+    path: /staging/messages
+    rewrite: /messages
+
+  api:
+    path: /staging/api/messages
+    rewrite: /api/messages
