@@ -1,9 +1,9 @@
 import json
-
+import os
 import requests
 
 
-SLACK_WEBHOOK_URL = "REDACTED_SLACK_WEBHOOK"
+SLACK_WEBHOOK_URL = os.environ["SLACK_WEBHOOK_URL"]
 
 
 def send_slack_notification(

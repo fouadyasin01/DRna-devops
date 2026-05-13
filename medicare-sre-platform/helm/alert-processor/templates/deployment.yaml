@@ -30,6 +30,13 @@ spec:
 
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
+          env:
+          - name: SLACK_WEBHOOK_URL
+            valueFrom:
+              secretKeyRef:
+                name: slack-webhook
+                key: webhook-url
+
           ports:
             - containerPort: 8000
 
