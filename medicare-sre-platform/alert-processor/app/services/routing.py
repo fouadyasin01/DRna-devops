@@ -3,12 +3,14 @@ import os
 import requests
 
 
-SLACK_WEBHOOK_URL = os.environ["SLACK_WEBHOOK_URL"]
+SLACK_WEBHOOK_URL = os.getenv("SLACK_WEBHOOK_URL", "")
 
+def send_slack_notification(incident):
 
-def send_slack_notification(
-    incident
-):
+    if not SLACK_WEBHOOK_URL:
+        print("[Warning] SLACK_WEBHOOK_URL is not configured")
+        return
+
 
     logs = incident.get("logs", [])
 
