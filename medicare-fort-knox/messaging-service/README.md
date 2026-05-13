@@ -2,7 +2,6 @@
 
 Standalone microservice for patient messaging. Extracted from the MediCare+ monolith.
 
-
 ## Quick Start
 
 ```bash
