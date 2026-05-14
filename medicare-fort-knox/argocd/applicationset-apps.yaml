@@ -50,7 +50,7 @@ spec:
       source:
         repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
         targetRevision: week-11
-        path: medicare-sre-platform/helm/{{app}}
+        path: medicare-fort-knox/helm/{{app}}
 
         helm:
           valueFiles:

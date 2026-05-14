@@ -24,7 +24,7 @@ spec:
       source:
         repoURL: https://github.com/drna-devops/fouadyasin01-2026-02
         targetRevision: week-11
-        path: medicare-sre-platform/helm/monitoring
+        path: medicare-fort-knox/helm/monitoring
 
       destination:
         server: https://kubernetes.default.svc
