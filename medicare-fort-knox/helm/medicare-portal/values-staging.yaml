@@ -6,6 +6,10 @@ image:
 service:
   name: portal-staging
 
+
+security:
+  enabled: false
+  
 resources:
   requests:
     cpu: 200m

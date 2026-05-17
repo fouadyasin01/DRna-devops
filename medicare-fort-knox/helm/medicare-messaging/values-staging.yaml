@@ -6,7 +6,9 @@ image:
 service:
   name: messaging-staging
 
-
+security:
+  enabled: false
+  
 resources:
   requests:
     cpu: 200m

@@ -19,6 +19,10 @@ spec:
       imagePullSecrets:
         {{- toYaml .Values.imagePullSecrets | nindent 8 }}
 
+      {{- if .Values.security.enabled }}
+      serviceAccountName: medicare-portal-sa
+      {{- end }}
+
       containers:
         - name: portal
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

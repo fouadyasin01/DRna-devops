@@ -7,6 +7,8 @@ image:
 service:
   name: portal-prod
 
+security:
+  enabled: true
 
 resources:
   requests:

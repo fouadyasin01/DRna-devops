@@ -8,6 +8,9 @@ image:
 service:
   name: portal-dev
 
+security:
+  enabled: false
+
 resources:
   requests:
     cpu: 100m

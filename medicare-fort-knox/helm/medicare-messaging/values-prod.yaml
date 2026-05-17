@@ -7,6 +7,9 @@ image:
 service:
   name: messaging-prod
 
+security:
+  enabled: true
+  
 resources:
   requests:
     cpu: 300m

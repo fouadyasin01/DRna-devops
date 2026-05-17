@@ -7,6 +7,9 @@ image:
 service:
   name: messaging-dev
 
+security:
+  enabled: false
+
 resources:
   requests:
     cpu: 100m

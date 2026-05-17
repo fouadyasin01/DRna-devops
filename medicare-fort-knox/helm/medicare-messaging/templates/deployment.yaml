@@ -19,6 +19,10 @@ spec:
       imagePullSecrets:
         {{- toYaml .Values.imagePullSecrets | nindent 8 }}
 
+      {{- if .Values.security.enabled }}
+      serviceAccountName: messaging-service-sa
+      {{- end }}
+
       containers:
         - name: messaging
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
