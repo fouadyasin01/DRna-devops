@@ -23,10 +23,28 @@ spec:
       serviceAccountName: messaging-service-sa
       {{- end }}
 
+      {{- if .Values.security.enabled }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      {{- end }}
+
       containers:
         - name: messaging
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          {{- if .Values.security.enabled }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+
+            capabilities:
+              drop:
+                - ALL
+          {{- end }}          
 
           ports:
             - containerPort: {{ .Values.service.targetPort }}
