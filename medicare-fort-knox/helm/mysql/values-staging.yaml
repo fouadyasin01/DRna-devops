@@ -10,3 +10,6 @@ resources:
   limits:
     cpu: 600m
     memory: 1Gi
+
+security:
+  enabled: false

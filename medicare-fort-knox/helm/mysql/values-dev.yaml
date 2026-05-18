@@ -10,3 +10,6 @@ resources:
   limits:
     cpu: 400m
     memory: 512Mi
+
+security:
+  enabled: false

@@ -11,6 +11,9 @@ auth:
 service:
   port: 3306
 
+security:
+  enabled: false
+
 persistence:
   size: 5Gi
 
