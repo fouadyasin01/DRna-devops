@@ -76,7 +76,7 @@ The platform was reinforced using a defense-in-depth security architecture combi
 | Layer | Security Control |
 |---|---|
 | Source Control | GPG Signed Commits + Branch Protection |
-| CI/CD | GitHub Actions Security Gates |
+| CI validation | GitHub Actions Security Gates |
 | Supply Chain Security | Trivy Vulnerability Scanning |
 | Artifact Integrity | CycloneDX SBOM Generation |
 | Container Registry | GHCR Private Registry |
@@ -125,9 +125,9 @@ Ensures source authenticity, commit integrity, and controlled deployment workflo
 
 ---
 
-# CI/CD & Supply Chain Security
+# Continuous Integration (CI) & Supply Chain Security
 
-The CI/CD pipeline was secured for all platform microservices:
+(CI) workflow as a pre-merge security validation mechanism for :
 
 - `medicare-portal`
 - `messaging-service`
@@ -146,7 +146,7 @@ The CI/CD pipeline was secured for all platform microservices:
 
 ---
 
-## CI/CD Security Validation Evidence
+## CI Security Validation Evidence
 
 ### Vulnerability Detection Before Remediation
 
@@ -422,7 +422,7 @@ Implemented through:
 Security enforced across:
 
 - source control
-- CI/CD pipelines
+- CI workflow
 - container images
 - Kubernetes workloads
 - cluster networking
@@ -460,7 +460,7 @@ Implemented using:
 |---|---|
 | Container Orchestration | Kubernetes |
 | GitOps | ArgoCD |
-| CI/CD | GitHub Actions |
+| CI Worflow | GitHub Actions |
 | IaC | Terraform |
 | Configuration Management | Ansible |
 | Secrets Management | Vault |
