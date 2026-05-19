@@ -38,6 +38,14 @@ module "gateway" {
   enable_gateway      = var.environment == "dev"
 }
 
+
+module "vault_security" {
+
+  count  = var.enable_vault_security ? 1 : 0
+
+  source = "../modules/vault-security"
+}
+
 data "kubernetes_service" "gateway" {
   metadata {
     name      = "nginx-gateway"

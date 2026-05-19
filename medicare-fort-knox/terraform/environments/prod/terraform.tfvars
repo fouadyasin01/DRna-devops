@@ -49,3 +49,6 @@ enable_netpol = false
 enable_gateway = false
 
 
+enable_vault_security = true
+
+

@@ -103,3 +103,9 @@ variable "enable_gateway" {
   default = true
 }
 
+
+variable "enable_vault_security" {
+  description = "Enable shared Vault security resources"
+  type        = bool
+  default     = false
+}
