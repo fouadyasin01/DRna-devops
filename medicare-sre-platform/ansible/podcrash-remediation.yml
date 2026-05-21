@@ -1,0 +1,38 @@
+---
+- name: CrashLoopBackOff remediation runbook
+  hosts: local
+
+  vars:
+    target_namespace: medicare-dev
+    target_deployment: crash-demo
+
+    protected_namespaces:
+      - kube-system
+      - monitoring
+      - argocd
+
+  tasks:
+
+    - name: Validate namespace safety
+
+      ansible.builtin.assert:
+
+        that:
+          - target_namespace not in protected_namespaces
+
+        fail_msg: >
+          Remediation blocked for protected namespace
+
+        success_msg: >
+          Namespace passed safety validation
+
+    - name: Simulate deployment restart remediation
+
+      ansible.builtin.command:
+        cmd: >
+          kubectl -n {{ target_namespace }}
+          rollout restart deployment/{{ target_deployment }}
+
+      changed_when: true
+
+      check_mode: false

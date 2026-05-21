@@ -1,0 +1,120 @@
+{
+  "receiver": "sre-alerts",
+  "status": "resolved",
+  "alerts": [
+    {
+      "status": "resolved",
+      "labels": {
+        "alertname": "Availability Fast Burn Critical",
+        "burn_type": "fast",
+        "environment": "dev",
+        "grafana_folder": "sre-alerts",
+        "namespace": "medicare-dev",
+        "severity": "critical",
+        "slo": "availability",
+        "team": "sre"
+      },
+      "annotations": {
+        "dashboard_url": "https://69fda5ebbbaf56cb0f4e042e-060ad9.node-eu-11b2.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?viewPanel=6&orgId=1&from=now-6h&to=now&timezone=browser&var-query0=medicare-dev",
+        "description": "Critical availability burn rate detected in dev",
+        "grafana_state_reason": "Updated",
+        "summary": "Critical availability burn rate detected in dev"
+      },
+      "startsAt": "2026-05-08T19:21:10Z",
+      "endsAt": "2026-05-08T19:24:50.004632087Z",
+      "generatorURL": "http://localhost:3000/alerting/grafana/dflfwedghnp4wc/view?orgId=1",
+      "fingerprint": "ee35ba2fbfca0dd5",
+      "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Ddflfwedghnp4wc&matcher=burn_type%3Dfast&matcher=environment%3Ddev&matcher=namespace%3Dmedicare-dev&matcher=severity%3Dcritical&matcher=slo%3Davailability&matcher=team%3Dsre&orgId=1",
+      "dashboardURL": "",
+      "panelURL": "",
+      "ruleUID": "dflfwedghnp4wc",
+      "values": null,
+      "valueString": "[ var='A' labels={namespace=medicare-dev} type='query' value=0 ], [ var='C' labels={namespace=medicare-dev} type='threshold' value=1 ]",
+      "orgId": 1
+    },
+    {
+      "status": "resolved",
+      "labels": {
+        "alertname": "Availability Fast Burn Critical",
+        "burn_type": "fast",
+        "environment": "prod",
+        "grafana_folder": "sre-alerts",
+        "namespace": "medicare-prod",
+        "severity": "critical",
+        "slo": "availability",
+        "team": "sre"
+      },
+      "annotations": {
+        "dashboard_url": "https://69fda5ebbbaf56cb0f4e042e-060ad9.node-eu-11b2.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?viewPanel=6&orgId=1&from=now-6h&to=now&timezone=browser&var-query0=medicare-prod",
+        "description": "Critical availability burn rate detected in prod",
+        "grafana_state_reason": "Updated",
+        "summary": "Critical availability burn rate detected in prod"
+      },
+      "startsAt": "2026-05-08T19:21:10Z",
+      "endsAt": "2026-05-08T19:24:50.004632087Z",
+      "generatorURL": "http://localhost:3000/alerting/grafana/dflfwedghnp4wc/view?orgId=1",
+      "fingerprint": "01ea28da48fb3cc5",
+      "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Ddflfwedghnp4wc&matcher=burn_type%3Dfast&matcher=environment%3Dprod&matcher=namespace%3Dmedicare-prod&matcher=severity%3Dcritical&matcher=slo%3Davailability&matcher=team%3Dsre&orgId=1",
+      "dashboardURL": "",
+      "panelURL": "",
+      "ruleUID": "dflfwedghnp4wc",
+      "values": null,
+      "valueString": "[ var='A' labels={namespace=medicare-prod} type='query' value=0 ], [ var='C' labels={namespace=medicare-prod} type='threshold' value=1 ]",
+      "orgId": 1
+    },
+    {
+      "status": "resolved",
+      "labels": {
+        "alertname": "Availability Fast Burn Critical",
+        "burn_type": "fast",
+        "environment": "staging",
+        "grafana_folder": "sre-alerts",
+        "namespace": "medicare-staging",
+        "severity": "critical",
+        "slo": "availability",
+        "team": "sre"
+      },
+      "annotations": {
+        "dashboard_url": "https://69fda5ebbbaf56cb0f4e042e-060ad9.node-eu-11b2.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?viewPanel=6&orgId=1&from=now-6h&to=now&timezone=browser&var-query0=medicare-staging",
+        "description": "Critical availability burn rate detected in staging",
+        "grafana_state_reason": "Updated",
+        "summary": "Critical availability burn rate detected in staging"
+      },
+      "startsAt": "2026-05-08T19:21:10Z",
+      "endsAt": "2026-05-08T19:24:50.004632087Z",
+      "generatorURL": "http://localhost:3000/alerting/grafana/dflfwedghnp4wc/view?orgId=1",
+      "fingerprint": "8f9573531baf8849",
+      "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Ddflfwedghnp4wc&matcher=burn_type%3Dfast&matcher=environment%3Dstaging&matcher=namespace%3Dmedicare-staging&matcher=severity%3Dcritical&matcher=slo%3Davailability&matcher=team%3Dsre&orgId=1",
+      "dashboardURL": "",
+      "panelURL": "",
+      "ruleUID": "dflfwedghnp4wc",
+      "values": null,
+      "valueString": "[ var='A' labels={namespace=medicare-staging} type='query' value=0 ], [ var='C' labels={namespace=medicare-staging} type='threshold' value=1 ]",
+      "orgId": 1
+    }
+  ],
+  "groupLabels": {
+    "alertname": "Availability Fast Burn Critical",
+    "grafana_folder": "sre-alerts"
+  },
+  "commonLabels": {
+    "alertname": "Availability Fast Burn Critical",
+    "burn_type": "fast",
+    "grafana_folder": "sre-alerts",
+    "severity": "critical",
+    "slo": "availability",
+    "team": "sre"
+  },
+  "commonAnnotations": {
+    "grafana_state_reason": "Updated"
+  },
+  "externalURL": "http://localhost:3000/",
+  "appVersion": "13.0.1",
+  "version": "1",
+  "groupKey": "{}/{__grafana_autogenerated__=\"true\"}/{__grafana_receiver__=\"sre-alerts\"}:{alertname=\"Availability Fast Burn Critical\", grafana_folder=\"sre-alerts\"}",
+  "truncatedAlerts": 0,
+  "orgId": 1,
+  "title": "[RESOLVED] Availability Fast Burn Critical sre-alerts (fast critical availability sre)",
+  "state": "ok",
+  "message": "**Resolved**\n\nValue: [no value]\nLabels:\n - alertname = Availability Fast Burn Critical\n - burn_type = fast\n - environment = dev\n - grafana_folder = sre-alerts\n - namespace = medicare-dev\n - severity = critical\n - slo = availability\n - team = sre\nAnnotations:\n - dashboard_url = https://69fda5ebbbaf56cb0f4e042e-060ad9.node-eu-11b2.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?viewPanel=6&orgId=1&from=now-6h&to=now&timezone=browser&var-query0=medicare-dev\n - description = Critical availability burn rate detected in dev\n - grafana_state_reason = Updated\n - summary = Critical availability burn rate detected in dev\nSource: http://localhost:3000/alerting/grafana/dflfwedghnp4wc/view?orgId=1\nSilence: http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Ddflfwedghnp4wc&matcher=burn_type%3Dfast&matcher=environment%3Ddev&matcher=namespace%3Dmedicare-dev&matcher=severity%3Dcritical&matcher=slo%3Davailability&matcher=team%3Dsre&orgId=1\n\nValue: [no value]\nLabels:\n - alertname = Availability Fast Burn Critical\n - burn_type = fast\n - environment = prod\n - grafana_folder = sre-alerts\n - namespace = medicare-prod\n - severity = critical\n - slo = availability\n - team = sre\nAnnotations:\n - dashboard_url = https://69fda5ebbbaf56cb0f4e042e-060ad9.node-eu-11b2.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?viewPanel=6&orgId=1&from=now-6h&to=now&timezone=browser&var-query0=medicare-prod\n - description = Critical availability burn rate detected in prod\n - grafana_state_reason = Updated\n - summary = Critical availability burn rate detected in prod\nSource: http://localhost:3000/alerting/grafana/dflfwedghnp4wc/view?orgId=1\nSilence: http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Ddflfwedghnp4wc&matcher=burn_type%3Dfast&matcher=environment%3Dprod&matcher=namespace%3Dmedicare-prod&matcher=severity%3Dcritical&matcher=slo%3Davailability&matcher=team%3Dsre&orgId=1\n\nValue: [no value]\nLabels:\n - alertname = Availability Fast Burn Critical\n - burn_type = fast\n - environment = staging\n - grafana_folder = sre-alerts\n - namespace = medicare-staging\n - severity = critical\n - slo = availability\n - team = sre\nAnnotations:\n - dashboard_url = https://69fda5ebbbaf56cb0f4e042e-060ad9.node-eu-11b2.iximiuz.com/d/prometheus/medicare2b-slo-and-observability-dev-staging-prod?viewPanel=6&orgId=1&from=now-6h&to=now&timezone=browser&var-query0=medicare-staging\n - description = Critical availability burn rate detected in staging\n - grafana_state_reason = Updated\n - summary = Critical availability burn rate detected in staging\nSource: http://localhost:3000/alerting/grafana/dflfwedghnp4wc/view?orgId=1\nSilence: http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Ddflfwedghnp4wc&matcher=burn_type%3Dfast&matcher=environment%3Dstaging&matcher=namespace%3Dmedicare-staging&matcher=severity%3Dcritical&matcher=slo%3Davailability&matcher=team%3Dsre&orgId=1\n"
+}

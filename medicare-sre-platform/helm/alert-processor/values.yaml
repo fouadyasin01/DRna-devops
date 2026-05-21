@@ -1,0 +1,19 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/fouadyasin01/alert-processor
+  tag: d73f6411
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+  requests:
+    cpu: 100m
+    memory: 128Mi

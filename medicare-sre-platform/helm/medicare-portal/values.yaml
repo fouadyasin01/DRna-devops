@@ -1,0 +1,26 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/fouadyasin01/medicare-portal
+  tag: "dc0a426e"          # prod default
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+service:
+  name: ""
+  port: 80
+
+container:
+  port: 5000
+
+config:
+  DB_HOST: mysql-read
+  DB_PORT: "3306"
+  MYSQL_DATABASE: medicare_db
+  MYSQL_USER: medicare
+
+secretName: medicare-secret
+
+resources: {}
