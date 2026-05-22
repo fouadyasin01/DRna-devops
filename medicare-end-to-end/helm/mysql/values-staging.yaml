@@ -1,0 +1,15 @@
+replicaCount: 1
+
+persistence:
+  size: 2Gi
+
+resources:
+  requests:
+    cpu: 300m
+    memory: 512Mi
+  limits:
+    cpu: 600m
+    memory: 1Gi
+
+security:
+  enabled: false

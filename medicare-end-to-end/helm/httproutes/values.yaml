@@ -1,0 +1,21 @@
+gateway:
+  name: medicare-gateway
+  namespace: nginx-gateway
+
+namespace: medicare-dev
+
+portal:
+  service: portal-dev
+  path: /dev/portal
+  rewrite: /
+
+messaging:
+  service: messaging-dev
+
+  messages:
+    path: /dev/messages
+    rewrite: /messages
+
+  api:
+    path: /dev/api/messages
+    rewrite: /api/messages
