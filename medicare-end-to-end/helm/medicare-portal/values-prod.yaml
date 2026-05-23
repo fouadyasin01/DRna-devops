@@ -3,9 +3,9 @@ replicaCount: 3
 image:
   tag: "dc0a426e"
 
-
-service:
-  name: portal-prod
+rollout:
+  enabled: true
+  strategy: canary
 
 security:
   enabled: true

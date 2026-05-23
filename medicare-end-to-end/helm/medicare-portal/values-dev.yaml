@@ -3,10 +3,9 @@ replicaCount: 2
 image:
   tag: "dc0a426e"
 
-
-
-service:
-  name: portal-dev
+rollout:
+  enabled: true
+  strategy: blueGreen
 
 security:
   enabled: false

@@ -8,10 +8,29 @@ spec:
   replicas: {{ .Values.replicaCount }}
 
   strategy:
+
+    {{- if eq .Values.rollout.strategy "blueGreen" }}
+
     blueGreen:
       activeService: {{ include "medicare-portal.fullname" . }}
       previewService: {{ include "medicare-portal.fullname" . }}-preview
       autoPromotionEnabled: false
+
+    {{- else if eq .Values.rollout.strategy "canary" }}
+
+    canary:
+      steps:
+        - setWeight: 10
+        - pause:
+            duration: 30s
+
+        - setWeight: 50
+        - pause:
+            duration: 60s
+
+        - setWeight: 100
+
+    {{- end }}
 
   selector:
     matchLabels:

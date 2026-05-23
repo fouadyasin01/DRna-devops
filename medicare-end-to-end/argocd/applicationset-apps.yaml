@@ -53,6 +53,7 @@ spec:
         path: medicare-end-to-end/helm/{{app}}
 
         helm:
+          releaseName: '{{env}}'
           valueFiles:
             - '{{valuesFile}}'
 

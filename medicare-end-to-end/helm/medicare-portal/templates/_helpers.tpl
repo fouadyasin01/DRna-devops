@@ -3,5 +3,5 @@ medicare-portal
 {{- end }}
 
 {{- define "medicare-portal.fullname" -}}
-{{ printf "%s-%s" .Release.Name .Chart.Name }}
+{{ printf "%s-%s" .Chart.Name .Release.Name }}
 {{- end }}
