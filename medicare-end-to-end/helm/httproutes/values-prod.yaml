@@ -5,7 +5,7 @@ gateway:
 namespace: medicare-prod
 
 portal:
-  service: portal-prod
+  service: medicare-portal-prod
   path: /prod/portal
   rewrite: /
 
