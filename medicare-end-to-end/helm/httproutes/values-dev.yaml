@@ -1,6 +1,5 @@
-routes:
-  portal:
-    service: medicare-portal-dev
+portal:
+  service: medicare-portal-dev
 
-  messaging:
-    service: messaging-dev
+messaging:
+  service: messaging-dev
