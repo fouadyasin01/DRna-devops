@@ -3,13 +3,12 @@ replicaCount: 3
 image:
   tag: "0980fbfd"
 
-
-service:
-  name: messaging-prod
+rollout:
+  strategy: canary
 
 security:
   enabled: true
-  
+
 resources:
   requests:
     cpu: 300m

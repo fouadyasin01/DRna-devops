@@ -3,9 +3,8 @@ replicaCount: 2
 image:
   tag: "0980fbfd"
 
-
-service:
-  name: messaging-dev
+rollout:
+  strategy: blueGreen
 
 security:
   enabled: false

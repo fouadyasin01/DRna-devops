@@ -3,12 +3,12 @@ replicaCount: 2
 image:
   tag: "0980fbfd"
 
-service:
-  name: messaging-staging
+rollout:
+  strategy: canary
 
 security:
   enabled: false
-  
+
 resources:
   requests:
     cpu: 200m

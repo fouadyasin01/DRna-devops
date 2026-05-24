@@ -1,10 +1,36 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+
 metadata:
   name: {{ include "medicare-messaging.fullname" . }}
 
 spec:
   replicas: {{ .Values.replicaCount }}
+
+  strategy:
+
+    {{- if eq .Values.rollout.strategy "blueGreen" }}
+
+    blueGreen:
+      activeService: {{ include "medicare-messaging.fullname" . }}
+      previewService: {{ include "medicare-messaging.fullname" . }}-preview
+      autoPromotionEnabled: false
+
+    {{- else if eq .Values.rollout.strategy "canary" }}
+
+    canary:
+      steps:
+        - setWeight: 10
+        - pause:
+            duration: 30s
+
+        - setWeight: 50
+        - pause:
+            duration: 60s
+
+        - setWeight: 100
+
+    {{- end }}
 
   selector:
     matchLabels:
@@ -44,7 +70,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          {{- end }}          
+          {{- end }}
 
           ports:
             - containerPort: {{ .Values.service.targetPort }}
