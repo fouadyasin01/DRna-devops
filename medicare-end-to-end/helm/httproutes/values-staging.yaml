@@ -1,16 +1,18 @@
-gateway:
-  name: medicare-gateway
-  namespace: nginx-gateway
+env: staging
 
 namespace: medicare-staging
 
+gateway:
+  name: medicare-gateway
+  namespace: gateway
+
 portal:
   service: medicare-portal-staging
-  path: /staging/portal
+  path: /staging/patients
   rewrite: /
 
 messaging:
-  service: messaging-staging
+  service: medicare-messaging-staging
 
   messages:
     path: /staging/messages

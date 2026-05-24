@@ -1,5 +1,23 @@
+env: dev
+
+namespace: medicare-dev
+
+gateway:
+  name: medicare-gateway
+  namespace: gateway
+
 portal:
   service: medicare-portal-dev
+  path: /dev/portal
+  rewrite: /
 
 messaging:
-  service: messaging-dev
+  service: medicare-messaging-dev
+
+  messages:
+    path: /dev/messages
+    rewrite: /messages
+
+  api:
+    path: /dev/api/messages
+    rewrite: /api/messages

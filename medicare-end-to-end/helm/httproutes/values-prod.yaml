@@ -1,21 +1,23 @@
-gateway:
-  name: medicare-gateway
-  namespace: nginx-gateway
+env: prod
 
 namespace: medicare-prod
 
+gateway:
+  name: medicare-gateway
+  namespace: gateway
+
 portal:
   service: medicare-portal-prod
-  path: /prod/portal
+  path: /patients
   rewrite: /
 
 messaging:
-  service: messaging-prod
+  service: medicare-messaging-prod
 
   messages:
-    path: /prod/messages
+    path: /messages
     rewrite: /messages
 
   api:
-    path: /prod/api/messages
+    path: /api/messages
     rewrite: /api/messages
