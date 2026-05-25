@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  tag: "0980fbfd"
+  tag: dev-f0c1ddf7
 
 rollout:
   strategy: blueGreen
