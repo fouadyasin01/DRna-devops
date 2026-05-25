@@ -15,7 +15,7 @@ on:
       - 'medicare-end-to-end/medicare-portal/**'
       - 'medicare-end-to-end/messaging-service/**'
       - 'medicare-end-to-end/alert-processor/**'
-      - '.github/workflows/ci-gitops.yaml'
+      - '.github/workflows/dev-pipeline.yaml'
 
 jobs:
 
@@ -99,6 +99,9 @@ jobs:
           -u ${{ env.GHCR_USER }} \
           --password-stdin
 
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
       - name: Set short commit SHA
         run: |
           echo "SHORT_SHA=dev-${GITHUB_SHA::8}" >> $GITHUB_ENV
@@ -164,17 +167,53 @@ jobs:
           docker push \
           ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
 
+      - name: Sign portal image
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+
+        run: |
+          cosign sign --yes \
+            --key env://COSIGN_PRIVATE_KEY \
+            ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
+
       - name: Push messaging image
         if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           docker push \
           ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
 
+      - name: Sign messaging image
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+
+        run: |
+          cosign sign --yes \
+            --key env://COSIGN_PRIVATE_KEY \
+            ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
+
       - name: Push alert processor image
         if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           docker push \
           ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+
+      - name: Sign alert processor image
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+
+        run: |
+          cosign sign --yes \
+            --key env://COSIGN_PRIVATE_KEY \
+            ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
 
       - name: Update portal dev image tag
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
