@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  tag: "dc0a426e"
+  tag: dev-4d9db432
 
 rollout:
   enabled: true
