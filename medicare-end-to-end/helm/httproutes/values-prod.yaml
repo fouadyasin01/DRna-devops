@@ -2,22 +2,21 @@ env: prod
 
 namespace: medicare-prod
 
-gateway:
-  name: medicare-gateway
-  namespace: gateway
-
 portal:
   service: medicare-portal-prod
-  path: /patients
+  path: /prod/portal
   rewrite: /
 
 messaging:
   service: medicare-messaging-prod
 
+  metrics:
+    path: /prod/messages/metrics
+
   messages:
-    path: /messages
+    path: /prod/messages
     rewrite: /messages
 
   api:
-    path: /api/messages
+    path: /prod/api/messages
     rewrite: /api/messages

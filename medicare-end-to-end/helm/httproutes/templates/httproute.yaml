@@ -90,11 +90,13 @@ spec:
           namespace: {{ .Values.namespace }}
           port: 80
 
+
+
     # Messaging metrics
     - matches:
         - path:
             type: PathPrefix
-            value: /dev/messages/metrics
+            value: {{ .Values.messaging.metrics.path }}
       filters:
         - type: URLRewrite
           urlRewrite:

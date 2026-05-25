@@ -2,17 +2,18 @@ env: dev
 
 namespace: medicare-dev
 
-gateway:
-  name: medicare-gateway
-  namespace: gateway
 
 portal:
   service: medicare-portal-dev
   path: /dev/portal
   rewrite: /
 
+
+
 messaging:
   service: medicare-messaging-dev
+  metrics:
+    path: /dev/messages/metrics
 
   messages:
     path: /dev/messages
