@@ -58,6 +58,10 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3
 
+      - name: Create Cosign public key
+        run: |
+          echo "${{ secrets.COSIGN_PUBLIC_KEY }}" > cosign.pub
+
       # VERIFY SIGNED IMAGE
       
 
