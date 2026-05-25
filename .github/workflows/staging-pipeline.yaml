@@ -30,6 +30,8 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: week-12
 
       # EXTRACT SERVICE + IMAGE TAG
 
@@ -52,7 +54,14 @@ jobs:
           echo "Service: $SERVICE"
           echo "Image tag: $IMAGE_TAG"
 
-      # INSTALL COSIGN
+      - name: Login to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GHCR_PAT }}" | \
+          docker login ghcr.io \
+          -u ${{ env.GHCR_USER }} \
+          --password-stdin     
+     
+        # INSTALL COSIGN
       
 
       - name: Install Cosign
