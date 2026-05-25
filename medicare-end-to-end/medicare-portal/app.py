@@ -202,7 +202,7 @@ def index():
             <h1>🏥 MediCare+ Portal</h1>
             <div class="version">Version: {APP_VERSION}</div>
             <div class="meta">Pod: {socket.gethostname()}</div>
-            <div class="meta">Observability Enabled</div>
+            <div class="meta">Signed Fev Image</div>
             <a href="/patients">View Patient Records</a>
         </div>
     </body>
