@@ -16,3 +16,9 @@ resources:
   limits:
     cpu: 600m
     memory: 512Mi
+
+hpa:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  cpuUtilization: 60
