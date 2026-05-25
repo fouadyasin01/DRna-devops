@@ -1,0 +1,230 @@
+name: ci-gitops
+
+concurrency:
+  group: dev-gitops
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - week-12
+
+    paths:
+      - 'medicare-end-to-end/medicare-portal/**'
+      - 'medicare-end-to-end/messaging-service/**'
+      - 'medicare-end-to-end/alert-processor/**'
+      - '.github/workflows/ci-gitops.yaml'
+
+jobs:
+
+  build-and-update-gitops:
+
+    runs-on: ubuntu-latest
+
+    env:
+      GHCR_USER: fouadyasin01
+      SHORT_SHA: ""
+
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Detect changed services
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          base: ${{ github.event.before }}
+          ref: ${{ github.sha }}
+
+          filters: |
+
+            portal:
+              - 'medicare-end-to-end/medicare-portal/**'
+
+            messaging:
+              - 'medicare-end-to-end/messaging-service/**'
+
+            alert_processor:
+              - 'medicare-end-to-end/alert-processor/**'
+
+      - name: Debug filters
+        run: |
+          echo "portal=${{ steps.changes.outputs.portal }}"
+          echo "messaging=${{ steps.changes.outputs.messaging }}"
+          echo "alert_processor=${{ steps.changes.outputs.alert_processor }}"
+
+      - name: Run portal tests
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          cd medicare-end-to-end/medicare-portal
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pytest -v
+
+      - name: Run messaging tests
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          cd medicare-end-to-end/messaging-service
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pytest -v
+
+      - name: Run alert processor tests
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          cd medicare-end-to-end/alert-processor
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-test.txt
+          pytest -v
+
+      - name: Login to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GHCR_PAT }}" | \
+          docker login ghcr.io \
+          -u ${{ env.GHCR_USER }} \
+          --password-stdin
+
+      - name: Set short commit SHA
+        run: |
+          echo "SHORT_SHA=dev-${GITHUB_SHA::8}" >> $GITHUB_ENV
+
+      - name: Build portal image
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker build \
+            -t ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }} \
+            ./medicare-end-to-end/medicare-portal
+
+      - name: Build messaging image
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker build \
+            -t ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }} \
+            -f medicare-end-to-end/messaging-service/docker/Dockerfile \
+            medicare-end-to-end/messaging-service
+
+      - name: Build alert processor image
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker build \
+            -t ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }} \
+            ./medicare-end-to-end/alert-processor
+
+      - name: Run Trivy scan for portal
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL
+          scanners: vuln
+
+      - name: Run Trivy scan for messaging
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL
+          scanners: vuln
+
+      - name: Run Trivy scan for alert processor
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL
+          scanners: vuln
+
+      - name: Push portal image
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
+
+      - name: Push messaging image
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
+
+      - name: Push alert processor image
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+
+      - name: Update portal dev image tag
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          sed -i \
+            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            medicare-end-to-end/helm/medicare-portal/values-dev.yaml
+
+      - name: Update messaging dev image tag
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          sed -i \
+            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            medicare-end-to-end/helm/medicare-messaging/values-dev.yaml
+
+      - name: Update alert processor image tag
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          sed -i \
+            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            medicare-end-to-end/helm/alert-processor/values.yaml
+
+      - name: Commit GitOps changes
+        run: |
+
+          git config --global user.email "actions@github.com"
+          git config --global user.name "github-actions"
+
+          git add medicare-end-to-end/helm
+
+          if [ "${{ steps.changes.outputs.portal }}" = "true" ] && \
+             [ "${{ steps.changes.outputs.messaging }}" = "true" ] && \
+             [ "${{ steps.changes.outputs.alert_processor }}" = "true" ]; then
+
+            MESSAGE="ci(gitops): update portal, messaging, and alert-processor image tags to $SHORT_SHA"
+
+          elif [ "${{ steps.changes.outputs.portal }}" = "true" ]; then
+
+            MESSAGE="ci(gitops): update medicare-portal image tag to $SHORT_SHA"
+
+          elif [ "${{ steps.changes.outputs.messaging }}" = "true" ]; then
+
+            MESSAGE="ci(gitops): update messaging-service image tag to $SHORT_SHA"
+
+          elif [ "${{ steps.changes.outputs.alert_processor }}" = "true" ]; then
+
+            MESSAGE="ci(gitops): update alert-processor image tag to $SHORT_SHA"
+
+          fi
+
+          git commit -m "$MESSAGE" || echo "No changes"
+
+          git push
