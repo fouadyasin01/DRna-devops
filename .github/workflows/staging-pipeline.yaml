@@ -67,6 +67,11 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3
 
+      - name: Install Crane
+        run: |
+          go install github.com/google/go-containerregistry/cmd/crane@latest
+          echo "$HOME/go/bin" >> $GITHUB_PATH
+
       - name: Create Cosign public key
         run: |
           echo "${{ secrets.COSIGN_PUBLIC_KEY }}" > cosign.pub
@@ -96,34 +101,55 @@ jobs:
 
           fi
 
+          DIGEST=$(crane digest \
+          ghcr.io/${{ env.GHCR_USER }}/$IMAGE:${IMAGE_TAG})
+
+          echo "IMAGE_DIGEST=$DIGEST" >> $GITHUB_ENV
+
           cosign verify \
             --key cosign.pub \
-            ghcr.io/${{ env.GHCR_USER }}/$IMAGE:${IMAGE_TAG}
+            ghcr.io/${{ env.GHCR_USER }}/$IMAGE@$DIGEST
 
       # UPDATE STAGING VALUES
       
 
-      - name: Update portal staging tag
+      - name: Update portal staging values
         if: env.SERVICE == 'portal'
         run: |
+
           sed -i \
-            "s/tag:.*/tag: ${IMAGE_TAG}/" \
+            "s|tag:.*|tag: ${IMAGE_TAG}|" \
             medicare-end-to-end/helm/medicare-portal/values-staging.yaml
 
-      - name: Update messaging staging tag
+          sed -i \
+            "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
+            medicare-end-to-end/helm/medicare-portal/values-staging.yaml
+    
+
+      - name: Update messaging staging values
         if: env.SERVICE == 'messaging'
         run: |
+
           sed -i \
-            "s/tag:.*/tag: ${IMAGE_TAG}/" \
+            "s|tag:.*|tag: ${IMAGE_TAG}|" \
             medicare-end-to-end/helm/medicare-messaging/values-staging.yaml
 
-      - name: Update alert processor staging tag
+          sed -i \
+            "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
+            medicare-end-to-end/helm/medicare-messaging/values-staging.yaml
+
+
+      - name: Update alert processor staging values
         if: env.SERVICE == 'alert'
         run: |
+
           sed -i \
-            "s/tag:.*/tag: ${IMAGE_TAG}/" \
+            "s|tag:.*|tag: ${IMAGE_TAG}|" \
             medicare-end-to-end/helm/alert-processor/values.yaml
 
+          sed -i \
+            "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
+            medicare-end-to-end/helm/alert-processor/values.yaml
       
       # COMMIT GITOPS PROMOTION
       
