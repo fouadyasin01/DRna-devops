@@ -58,7 +58,7 @@ spec:
 
       containers:
         - name: portal
-          image: "{{ .Values.image.repository }}:{{ .Values.image.digest }}"
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           {{- if .Values.security.enabled }}
