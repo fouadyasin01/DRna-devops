@@ -199,7 +199,7 @@ def index():
     </head>
     <body>
         <div class="card">
-            <h1>🏥 MediCare+ Portal</h1>
+            <h1>🏥 MediCare+ Portal   immutable digest-based GitOps deployment flow for Medicare portal</h1>
             <div class="version">Version: {APP_VERSION}</div>
             <div class="meta">Pod: {socket.gethostname()}</div>
             <div class="meta">Signed Fev Image</div>
