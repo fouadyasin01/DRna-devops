@@ -1,8 +1,8 @@
 replicaCount: 2
 
 image:
-  tag: dev-4d9db432
-  digest: sha256:xxxxxxxx
+  tag: dev-3195e21b
+  digest: sha256:a74884f2eab3ff14ab39776750b215d6307dde032654f45a77bb3b6ecdf3b1b7
 
 rollout:
   enabled: true
