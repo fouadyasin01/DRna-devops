@@ -2,6 +2,7 @@ replicaCount: 2
 
 image:
   tag: dev-4d9db432
+  digest: sha256:xxxxxxxx
 
 rollout:
   enabled: true

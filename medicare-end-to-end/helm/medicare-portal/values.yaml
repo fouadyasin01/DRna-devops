@@ -4,6 +4,7 @@ image:
   repository: ghcr.io/fouadyasin01/medicare-portal
   tag: "dc0a426e"          # prod default
   pullPolicy: IfNotPresent
+  digest: sha256:xxxxxxxx
 
 imagePullSecrets:
   - name: ghcr-secret

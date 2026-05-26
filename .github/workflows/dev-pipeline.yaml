@@ -23,25 +23,37 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    env:
-      GHCR_USER: fouadyasin01
-      SHORT_SHA: ""
-
     permissions:
       contents: write
       packages: write
 
+    env:
+      GHCR_USER: fouadyasin01
+      SHORT_SHA: ""
+
     steps:
+
+      
+      # CHECKOUT
+      
 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      
+      # PYTHON
+      
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      
+      # DETECT CHANGED SERVICES
+      
 
       - name: Detect changed services
         id: changes
@@ -61,11 +73,18 @@ jobs:
             alert_processor:
               - 'medicare-end-to-end/alert-processor/**'
 
+      
+      # DEBUG
+      
+
       - name: Debug filters
         run: |
           echo "portal=${{ steps.changes.outputs.portal }}"
           echo "messaging=${{ steps.changes.outputs.messaging }}"
           echo "alert_processor=${{ steps.changes.outputs.alert_processor }}"
+
+      
+      # TESTS
 
       - name: Run portal tests
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
@@ -92,6 +111,9 @@ jobs:
           pip install -r requirements-test.txt
           pytest -v
 
+      
+      # GHCR LOGIN
+
       - name: Login to GitHub Container Registry
         run: |
           echo "${{ secrets.GHCR_PAT }}" | \
@@ -99,12 +121,28 @@ jobs:
           -u ${{ env.GHCR_USER }} \
           --password-stdin
 
+      
+      # INSTALL COSIGN
+
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3
+
+      
+      # INSTALL CRANE
+
+      - name: Install Crane
+        run: |
+          go install github.com/google/go-containerregistry/cmd/crane@latest
+          echo "$HOME/go/bin" >> $GITHUB_PATH
+
+      # SHORT SHA
+      
 
       - name: Set short commit SHA
         run: |
           echo "SHORT_SHA=dev-${GITHUB_SHA::8}" >> $GITHUB_ENV
+
+      # BUILD IMAGES
 
       - name: Build portal image
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
@@ -127,6 +165,10 @@ jobs:
           docker build \
             -t ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }} \
             ./medicare-end-to-end/alert-processor
+
+      
+      # TRIVY SCANS
+      
 
       - name: Run Trivy scan for portal
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
@@ -161,13 +203,9 @@ jobs:
           severity: CRITICAL
           scanners: vuln
 
-      - name: Push portal image
-        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
-        run: |
-          docker push \
-          ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
+      # PUSH + DIGEST + SIGN
 
-      - name: Sign portal image
+      - name: Push and sign portal image
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
 
         env:
@@ -175,35 +213,41 @@ jobs:
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
 
         run: |
+
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${SHORT_SHA}
+
+          PORTAL_DIGEST=$(crane digest \
+          ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${SHORT_SHA})
+
+          echo "PORTAL_DIGEST=$PORTAL_DIGEST" >> $GITHUB_ENV
+
           cosign sign --yes \
             --key env://COSIGN_PRIVATE_KEY \
-            ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
+            ghcr.io/${{ env.GHCR_USER }}/medicare-portal@$PORTAL_DIGEST
 
-      - name: Push messaging image
+      - name: Push and sign messaging image
         if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
-        run: |
-          docker push \
-          ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
-
-      - name: Sign messaging image
-        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
 
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
 
         run: |
+
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/messaging-service:${SHORT_SHA}
+
+          MESSAGING_DIGEST=$(crane digest \
+          ghcr.io/${{ env.GHCR_USER }}/messaging-service:${SHORT_SHA})
+
+          echo "MESSAGING_DIGEST=$MESSAGING_DIGEST" >> $GITHUB_ENV
+
           cosign sign --yes \
             --key env://COSIGN_PRIVATE_KEY \
-            ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
+            ghcr.io/${{ env.GHCR_USER }}/messaging-service@$MESSAGING_DIGEST
 
-      - name: Push alert processor image
-        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
-        run: |
-          docker push \
-          ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
-
-      - name: Sign alert processor image
+      - name: Push and sign alert processor image
         if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
 
         env:
@@ -211,30 +255,60 @@ jobs:
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
 
         run: |
+
+          docker push \
+          ghcr.io/${{ env.GHCR_USER }}/alert-processor:${SHORT_SHA}
+
+          ALERT_DIGEST=$(crane digest \
+          ghcr.io/${{ env.GHCR_USER }}/alert-processor:${SHORT_SHA})
+
+          echo "ALERT_DIGEST=$ALERT_DIGEST" >> $GITHUB_ENV
+
           cosign sign --yes \
             --key env://COSIGN_PRIVATE_KEY \
-            ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+            ghcr.io/${{ env.GHCR_USER }}/alert-processor@$ALERT_DIGEST
 
-      - name: Update portal dev image tag
+      # UPDATE DEV VALUES
+
+
+      - name: Update portal dev image values
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
         run: |
+
           sed -i \
-            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            "s|tag:.*|tag: ${SHORT_SHA}|" \
             medicare-end-to-end/helm/medicare-portal/values-dev.yaml
 
-      - name: Update messaging dev image tag
+          sed -i \
+            "s|digest:.*|digest: ${PORTAL_DIGEST}|" \
+            medicare-end-to-end/helm/medicare-portal/values-dev.yaml
+
+      - name: Update messaging dev image values
         if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
         run: |
+
           sed -i \
-            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            "s|tag:.*|tag: ${SHORT_SHA}|" \
             medicare-end-to-end/helm/medicare-messaging/values-dev.yaml
 
-      - name: Update alert processor image tag
+          sed -i \
+            "s|digest:.*|digest: ${MESSAGING_DIGEST}|" \
+            medicare-end-to-end/helm/medicare-messaging/values-dev.yaml
+
+      - name: Update alert processor dev image values
         if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
         run: |
+
           sed -i \
-            "s/tag:.*/tag: ${SHORT_SHA}/" \
+            "s|tag:.*|tag: ${SHORT_SHA}|" \
             medicare-end-to-end/helm/alert-processor/values.yaml
+
+          sed -i \
+            "s|digest:.*|digest: ${ALERT_DIGEST}|" \
+            medicare-end-to-end/helm/alert-processor/values.yaml
+
+      # COMMIT GITOPS CHANGES
+      
 
       - name: Commit GitOps changes
         run: |
@@ -242,25 +316,26 @@ jobs:
           git config --global user.email "actions@github.com"
           git config --global user.name "github-actions"
 
+
           git add medicare-end-to-end/helm
 
           if [ "${{ steps.changes.outputs.portal }}" = "true" ] && \
              [ "${{ steps.changes.outputs.messaging }}" = "true" ] && \
              [ "${{ steps.changes.outputs.alert_processor }}" = "true" ]; then
 
-            MESSAGE="ci(gitops): update portal, messaging, and alert-processor image tags to $SHORT_SHA"
+            MESSAGE="ci(gitops): update portal, messaging, and alert-processor immutable image references"
 
           elif [ "${{ steps.changes.outputs.portal }}" = "true" ]; then
 
-            MESSAGE="ci(gitops): update medicare-portal image tag to $SHORT_SHA"
+            MESSAGE="ci(gitops): update medicare-portal immutable image reference"
 
           elif [ "${{ steps.changes.outputs.messaging }}" = "true" ]; then
 
-            MESSAGE="ci(gitops): update messaging-service image tag to $SHORT_SHA"
+            MESSAGE="ci(gitops): update messaging-service immutable image reference"
 
           elif [ "${{ steps.changes.outputs.alert_processor }}" = "true" ]; then
 
-            MESSAGE="ci(gitops): update alert-processor image tag to $SHORT_SHA"
+            MESSAGE="ci(gitops): update alert-processor immutable image reference"
 
           fi
 
