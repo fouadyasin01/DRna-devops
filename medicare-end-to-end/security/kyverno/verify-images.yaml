@@ -1,0 +1,48 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+
+metadata:
+  name: verify-signed-ghcr-images
+
+spec:
+  validationFailureAction: Enforce
+
+  background: false
+
+  rules:
+
+    - name: verify-ghcr-signatures
+
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+
+              namespaces:
+                - medicare-prod
+
+      verifyImages:
+
+        - imageReferences:
+            - "ghcr.io/fouadyasin01/*"
+
+          imageRegistryCredentials:
+            secrets:
+              - ghcr-secret
+
+          mutateDigest: false
+
+          required: true
+
+          attestors:
+            - count: 1
+
+              entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEh6gsk2JAEwXbhPnqhbk79mDLhr9j
+                      1//7lEvs9iuHwnFPhVOsM3zs7zclSPlXs2IwtGOlXBBszt2DiSwbCJ3JZw==
+                      -----END PUBLIC KEY-----
+
