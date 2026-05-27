@@ -30,7 +30,7 @@ module "network_policy" {
   source = "../modules/netpol"
 
   namespace = module.namespace.namespace_name
-  enable_netpol = var.enable_gateway
+  enable_netpol = var.enable_netpol
 }
 
 module "gateway" {
