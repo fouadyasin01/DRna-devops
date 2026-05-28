@@ -1,15 +1,15 @@
 replicaCount: 2
 
 image:
-  tag: "dc0a426e"
-
+  tag: dev-4d9db432
+  digest: sha256:98e6d5f80b99d153645ff06481fc675969e7ec0c4cca9bf24427f5585f8561f1
 
 rollout:
   enabled: true
   strategy: canary
 
   prometheusAnalysis:
-    enabled: true
+    enabled: false
 
 
 security:
