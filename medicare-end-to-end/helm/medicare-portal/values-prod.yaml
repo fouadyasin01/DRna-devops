@@ -9,7 +9,7 @@ rollout:
   strategy: canary
 
   prometheusAnalysis:
-    enabled: false
+    enabled: true
 
 
 security:
