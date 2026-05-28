@@ -1,4 +1,4 @@
-replicaCount: 2
+replicaCount: 1
 
 image:
   tag: dev-f0c1ddf7
@@ -11,11 +11,11 @@ security:
 
 resources:
   requests:
+    cpu: 30m
+    memory: 32Mi
+  limits:
     cpu: 100m
     memory: 64Mi
-  limits:
-    cpu: 200m
-    memory: 128Mi
 
 
 hpa:
