@@ -33,7 +33,6 @@ jobs:
     steps:
 
       # CHECKOUT
-   
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,13 +52,17 @@ jobs:
 
           IMAGE_TAG=$(echo $TAG | cut -d'-' -f3-)
 
+          BRANCH=prod-promotion-${SERVICE}-${IMAGE_TAG}-${GITHUB_RUN_ID}
+
           echo "SERVICE=$SERVICE" >> $GITHUB_ENV
           echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
+          echo "PROMOTION_BRANCH=$BRANCH" >> $GITHUB_ENV
 
       - name: Debug promotion metadata
         run: |
           echo "Service: $SERVICE"
           echo "Image tag: $IMAGE_TAG"
+          echo "Promotion branch: $PROMOTION_BRANCH"
 
       # LOGIN GHCR
 
@@ -125,7 +128,7 @@ jobs:
         run: |
 
           git checkout -b \
-          prod-promotion-${SERVICE}-${IMAGE_TAG}
+          $PROMOTION_BRANCH
 
       # UPDATE PROD VALUES
 
@@ -165,8 +168,6 @@ jobs:
             "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
             medicare-end-to-end/helm/alert-processor/values-prod.yaml
 
-
-
       # COMMIT CHANGES
 
       - name: Commit production promotion
@@ -186,7 +187,7 @@ jobs:
         run: |
 
           git push origin \
-          prod-promotion-${SERVICE}-${IMAGE_TAG}
+          $PROMOTION_BRANCH
 
       # CREATE PRODUCTION PR
 
@@ -197,7 +198,7 @@ jobs:
 
           gh pr create \
             --base week-12 \
-            --head prod-promotion-${SERVICE}-${IMAGE_TAG} \
+            --head $PROMOTION_BRANCH \
             --title "release(prod): promote $SERVICE ${IMAGE_TAG} to production" \
             --body "
           ## Production Promotion
@@ -217,4 +218,3 @@ jobs:
           - Argo Rollouts canary enabled
           - Prometheus analysis enabled
           "
-
