@@ -1,0 +1,220 @@
+name: production-pipeline
+
+concurrency:
+  group: production-pipeline
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+
+  push:
+    tags:
+      - 'prod-*'
+
+jobs:
+
+  promote-to-production:
+
+    if: github.actor != 'github-actions[bot]'
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+
+    permissions:
+      contents: write
+      pull-requests: write
+      packages: read
+
+    env:
+      GHCR_USER: fouadyasin01
+
+    steps:
+
+      # CHECKOUT
+   
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: week-12
+
+      # EXTRACT PROMOTION METADATA
+
+      - name: Extract promotion metadata
+        run: |
+
+          TAG=${GITHUB_REF_NAME}
+
+          echo "FULL_TAG=$TAG"
+
+          SERVICE=$(echo $TAG | cut -d'-' -f2)
+
+          IMAGE_TAG=$(echo $TAG | cut -d'-' -f3-)
+
+          echo "SERVICE=$SERVICE" >> $GITHUB_ENV
+          echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
+
+      - name: Debug promotion metadata
+        run: |
+          echo "Service: $SERVICE"
+          echo "Image tag: $IMAGE_TAG"
+
+      # LOGIN GHCR
+
+      - name: Login to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GHCR_PAT }}" | \
+          docker login ghcr.io \
+          -u ${{ env.GHCR_USER }} \
+          --password-stdin
+
+      # INSTALL COSIGN
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Install Crane
+        run: |
+          go install github.com/google/go-containerregistry/cmd/crane@latest
+          echo "$HOME/go/bin" >> $GITHUB_PATH
+
+      # LOAD COSIGN PUBLIC KEY
+
+      - name: Create Cosign public key
+        run: |
+          echo "${{ secrets.COSIGN_PUBLIC_KEY }}" > cosign.pub
+
+      # VERIFY SIGNED IMAGE
+
+      - name: Verify promoted image signature
+        run: |
+
+          if [ "$SERVICE" = "portal" ]; then
+
+            IMAGE="medicare-portal"
+
+          elif [ "$SERVICE" = "messaging" ]; then
+
+            IMAGE="messaging-service"
+
+          elif [ "$SERVICE" = "alert" ]; then
+
+            IMAGE="alert-processor"
+
+          else
+
+            echo "Unsupported service"
+            exit 1
+
+          fi
+
+          DIGEST=$(crane digest \
+          ghcr.io/${{ env.GHCR_USER }}/$IMAGE:${IMAGE_TAG})
+
+          echo "IMAGE_DIGEST=$DIGEST" >> $GITHUB_ENV
+
+          cosign verify \
+            --key cosign.pub \
+            ghcr.io/${{ env.GHCR_USER }}/$IMAGE@$DIGEST
+
+      # CREATE PROMOTION BRANCH
+
+      - name: Create promotion branch
+        run: |
+
+          git checkout -b \
+          prod-promotion-${SERVICE}-${IMAGE_TAG}
+
+      # UPDATE PROD VALUES
+
+      - name: Update portal production values
+        if: env.SERVICE == 'portal'
+        run: |
+
+          sed -i \
+            "s|tag:.*|tag: ${IMAGE_TAG}|" \
+            medicare-end-to-end/helm/medicare-portal/values-prod.yaml
+
+          sed -i \
+            "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
+            medicare-end-to-end/helm/medicare-portal/values-prod.yaml
+
+      - name: Update messaging production values
+        if: env.SERVICE == 'messaging'
+        run: |
+
+          sed -i \
+            "s|tag:.*|tag: ${IMAGE_TAG}|" \
+            medicare-end-to-end/helm/medicare-messaging/values-prod.yaml
+
+          sed -i \
+            "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
+            medicare-end-to-end/helm/medicare-messaging/values-prod.yaml
+
+      - name: Update alert processor production values
+        if: env.SERVICE == 'alert'
+        run: |
+
+          sed -i \
+            "s|tag:.*|tag: ${IMAGE_TAG}|" \
+            medicare-end-to-end/helm/alert-processor/values-prod.yaml
+
+          sed -i \
+            "s|digest:.*|digest: ${IMAGE_DIGEST}|" \
+            medicare-end-to-end/helm/alert-processor/values-prod.yaml
+
+
+
+      # COMMIT CHANGES
+
+      - name: Commit production promotion
+        run: |
+
+          git config --global user.email "actions@github.com"
+          git config --global user.name "github-actions"
+
+          git add medicare-end-to-end/helm
+
+          git commit -m \
+            "release(prod): promote signed $SERVICE artifact to production"
+
+      # PUSH BRANCH
+
+      - name: Push promotion branch
+        run: |
+
+          git push origin \
+          prod-promotion-${SERVICE}-${IMAGE_TAG}
+
+      # CREATE PRODUCTION PR
+
+      - name: Create production promotion PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+
+          gh pr create \
+            --base week-12 \
+            --head prod-promotion-${SERVICE}-${IMAGE_TAG} \
+            --title "release(prod): promote $SERVICE ${IMAGE_TAG} to production" \
+            --body "
+          ## Production Promotion
+
+          Service: $SERVICE
+
+          Image Tag: $IMAGE_TAG
+
+          Image Digest: $IMAGE_DIGEST
+
+          Security Checks:
+          - Cosign signature verified
+          - Immutable digest pinned
+          - Kyverno runtime verification enabled
+
+          Progressive Delivery:
+          - Argo Rollouts canary enabled
+          - Prometheus analysis enabled
+          "
+
