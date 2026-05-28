@@ -3,9 +3,14 @@ replicaCount: 2
 image:
   tag: "dc0a426e"
 
+
 rollout:
   enabled: true
   strategy: canary
+
+  prometheusAnalysis:
+    enabled: true
+
 
 security:
   enabled: true
@@ -20,6 +25,6 @@ resources:
 
 hpa:
   enabled: true
-  minReplicas: 3
-  maxReplicas: 10
+  minReplicas: 2
+  maxReplicas: 4
   cpuUtilization: 60

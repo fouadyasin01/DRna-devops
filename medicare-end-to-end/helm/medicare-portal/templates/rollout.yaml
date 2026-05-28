@@ -8,7 +8,6 @@ spec:
   replicas: {{ .Values.replicaCount }}
 
   strategy:
-
     {{- if eq .Values.rollout.strategy "blueGreen" }}
 
     blueGreen:
@@ -21,12 +20,26 @@ spec:
     canary:
       steps:
         - setWeight: 10
+
         - pause:
             duration: 30s
 
+        {{- if .Values.rollout.prometheusAnalysis.enabled }}
+        - analysis:
+            templates:
+              - templateName: medicare-portal-success-rate
+        {{- end }}
+
         - setWeight: 50
+
         - pause:
             duration: 60s
+
+        {{- if .Values.rollout.prometheusAnalysis.enabled }}
+        - analysis:
+            templates:
+              - templateName: medicare-portal-success-rate
+        {{- end }}
 
         - setWeight: 100
 
@@ -47,18 +60,19 @@ spec:
 
       {{- if .Values.security.enabled }}
       serviceAccountName: medicare-portal-sa
-      {{- end }}
 
-      {{- if .Values.security.enabled }}
       securityContext:
         runAsNonRoot: true
+
         seccompProfile:
           type: RuntimeDefault
       {{- end }}
 
       containers:
         - name: portal
+
           image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           {{- if .Values.security.enabled }}
@@ -90,6 +104,7 @@ spec:
             httpGet:
               path: /ready
               port: {{ .Values.container.port }}
+
             initialDelaySeconds: 2
             periodSeconds: 5
 
@@ -97,6 +112,7 @@ spec:
             httpGet:
               path: /live
               port: {{ .Values.container.port }}
+
             initialDelaySeconds: 10
             periodSeconds: 10
 
