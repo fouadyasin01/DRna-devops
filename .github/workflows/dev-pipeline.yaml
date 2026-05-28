@@ -33,27 +33,21 @@ jobs:
 
     steps:
 
-      
       # CHECKOUT
-      
 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      
       # PYTHON
-      
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      
       # DETECT CHANGED SERVICES
-      
 
       - name: Detect changed services
         id: changes
@@ -73,9 +67,7 @@ jobs:
             alert_processor:
               - 'medicare-end-to-end/alert-processor/**'
 
-      
       # DEBUG
-      
 
       - name: Debug filters
         run: |
@@ -83,35 +75,42 @@ jobs:
           echo "messaging=${{ steps.changes.outputs.messaging }}"
           echo "alert_processor=${{ steps.changes.outputs.alert_processor }}"
 
-      
       # TESTS
 
       - name: Run portal tests
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           cd medicare-end-to-end/medicare-portal
+
           python -m pip install --upgrade pip
+
           pip install -r requirements-dev.txt
+
           pytest -v
 
       - name: Run messaging tests
         if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           cd medicare-end-to-end/messaging-service
+
           python -m pip install --upgrade pip
+
           pip install -r requirements-dev.txt
+
           pytest -v
 
       - name: Run alert processor tests
         if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           cd medicare-end-to-end/alert-processor
+
           python -m pip install --upgrade pip
+
           pip install -r requirements.txt
           pip install -r requirements-test.txt
+
           pytest -v
 
-      
       # GHCR LOGIN
 
       - name: Login to GitHub Container Registry
@@ -121,7 +120,6 @@ jobs:
           -u ${{ env.GHCR_USER }} \
           --password-stdin
 
-      
       # INSTALL COSIGN
 
       - name: Install Cosign
@@ -129,12 +127,15 @@ jobs:
 
       
       # INSTALL CRANE
+      
 
       - name: Install Crane
         run: |
           go install github.com/google/go-containerregistry/cmd/crane@latest
+
           echo "$HOME/go/bin" >> $GITHUB_PATH
 
+      
       # SHORT SHA
       
 
@@ -143,6 +144,7 @@ jobs:
           echo "SHORT_SHA=dev-${GITHUB_SHA::8}" >> $GITHUB_ENV
 
       # BUILD IMAGES
+      
 
       - name: Build portal image
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
@@ -166,7 +168,44 @@ jobs:
             -t ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }} \
             ./medicare-end-to-end/alert-processor
 
+      # CREATE SECURITY DIRECTORIES
       
+
+      - name: Create security directories
+        run: |
+          mkdir -p security/reports
+          mkdir -p security/sboms
+
+      # SBOM GENERATION
+      
+
+      - name: Generate portal SBOM
+        if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
+          format: cyclonedx
+          output: security/sboms/sbom-medicare-portal.json
+
+      - name: Generate messaging SBOM
+        if: steps.changes.outputs.messaging == 'true' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
+          format: cyclonedx
+          output: security/sboms/sbom-messaging-service.json
+
+      - name: Generate alert processor SBOM
+        if: steps.changes.outputs.alert_processor == 'true' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
+          format: cyclonedx
+          output: security/sboms/sbom-alert-processor.json
+
       # TRIVY SCANS
       
 
@@ -177,6 +216,7 @@ jobs:
           scan-type: image
           image-ref: ghcr.io/${{ env.GHCR_USER }}/medicare-portal:${{ env.SHORT_SHA }}
           format: table
+          output: security/reports/medicare-portal-report.txt
           exit-code: 1
           severity: CRITICAL
           scanners: vuln
@@ -188,6 +228,7 @@ jobs:
           scan-type: image
           image-ref: ghcr.io/${{ env.GHCR_USER }}/messaging-service:${{ env.SHORT_SHA }}
           format: table
+          output: security/reports/messaging-service-report.txt
           exit-code: 1
           severity: CRITICAL
           scanners: vuln
@@ -199,11 +240,36 @@ jobs:
           scan-type: image
           image-ref: ghcr.io/${{ env.GHCR_USER }}/alert-processor:${{ env.SHORT_SHA }}
           format: table
+          output: security/reports/alert-processor-report.txt
           exit-code: 1
           severity: CRITICAL
           scanners: vuln
 
+      
+      # UPLOAD SECURITY REPORTS
+      
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: security/reports/
+
+      
+      # UPLOAD SBOMS
+      
+
+      - name: Upload SBOMs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sboms
+          path: security/sboms/
+
+      
       # PUSH + DIGEST + SIGN
+      
 
       - name: Push and sign portal image
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
@@ -268,8 +334,9 @@ jobs:
             --key env://COSIGN_PRIVATE_KEY \
             ghcr.io/${{ env.GHCR_USER }}/alert-processor@$ALERT_DIGEST
 
+      
       # UPDATE DEV VALUES
-
+      
 
       - name: Update portal dev image values
         if: steps.changes.outputs.portal == 'true' || github.event_name == 'workflow_dispatch'
@@ -307,6 +374,7 @@ jobs:
             "s|digest:.*|digest: ${ALERT_DIGEST}|" \
             medicare-end-to-end/helm/alert-processor/values.yaml
 
+      
       # COMMIT GITOPS CHANGES
       
 
@@ -315,7 +383,6 @@ jobs:
 
           git config --global user.email "actions@github.com"
           git config --global user.name "github-actions"
-
 
           git add medicare-end-to-end/helm
 
@@ -342,3 +409,4 @@ jobs:
           git commit -m "$MESSAGE" || echo "No changes"
 
           git push
+
