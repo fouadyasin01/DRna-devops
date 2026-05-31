@@ -19,6 +19,6 @@ resources:
 
 hpa:
   enabled: true
-  minReplicas: 3
-  maxReplicas: 10
+  minReplicas: 2
+  maxReplicas: 4
   cpuUtilization: 60
