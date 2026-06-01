@@ -232,6 +232,69 @@ The Alert Processor enriches Grafana alerts with contextual metadata and Loki lo
 ![Production](docs/screenshots/23-production-portal-verification.png)
 
 ---
+# Platform Provisioning & GitOps Evidence
+
+## Azure Infrastructure Provisioning
+
+Terraform provisions:
+
+- Resource Groups
+- Virtual Network
+- Subnets
+- Network Security Groups
+- Public IPs
+- Linux Virtual Machines
+
+![Terraform Infrastructure](docs/screenshots/terraform-azure-resources.png)
+
+## Configuration Management & Cluster Bootstrapping
+
+Ansible automates:
+
+- Operating System Configuration
+- SSH Hardening
+- K3s Installation
+- Argo CD Installation
+- Argo Rollouts Installation
+- NGINX Gateway Fabric Installation
+
+### SSH Hardening
+
+![SSH Hardening](docs/screenshots/ansible-1.png)
+
+### K3s Cluster Installation
+
+![K3s Installation](docs/screenshots/ansible-2.png)
+
+### Platform Components Installation
+
+![Platform Installation](docs/screenshots/ansible-3.png)
+
+### Argo CD & Gateway Installation & Argo Rollouts
+
+![ArgoCD Installation](docs/screenshots/platform-conf-ansible-1.png)
+
+![Platform Configuration](docs/screenshots/platform-conf-ansible-2.png)
+
+
+## GitOps Platform State
+
+All platform and application components are managed through Argo CD and continuously reconciled from Git.
+
+### Argo CD Applications
+
+The platform currently manages 20 Argo CD applications across Development, Staging, and Production environments.
+
+These applications include business services, data services, observability tooling, security controls, networking resources, and platform components.
+
+![ArgoCD Applications](docs/screenshots/argocd-apps-1.png)
+
+![ArgoCD Applications](docs/screenshots/argocd-apps-2.png)
+
+![ArgoCD Applications](docs/screenshots/argocd-apps-3.png)
+
+---
+
 
 #  Security Controls
 
