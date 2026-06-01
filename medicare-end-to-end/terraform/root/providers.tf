@@ -1,12 +1,7 @@
 terraform {
   required_version = ">= 1.0"
 
-  backend "azurerm" {
-  resource_group_name  = "rg-terraform-state"
-  storage_account_name = "stmedicaretfstate"
-  container_name       = "tfstate"
-  key                  = "medicare.tfstate"
-}
+  backend "local" {}
 
   required_providers {
 
@@ -41,6 +36,6 @@ provider "kubernetes" {
 #
 
 provider "vault" {
-  address = "http://127.0.0.1:8200"
+  address = "http://51.103.24.229:31018"
   token   = "root"
 }
