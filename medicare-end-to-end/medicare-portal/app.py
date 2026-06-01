@@ -199,10 +199,11 @@ def index():
     </head>
     <body>
         <div class="card">
-            <h1>🏥 MediCare+ Portal   Test Sbom</h1>
+            <h1>🏥 MediCare+ Portal</h1>
+            <p>This change is used to validate the end-to-end GitOps promotion workflow.</p>
             <div class="version">Version: {APP_VERSION}</div>
             <div class="meta">Pod: {socket.gethostname()}</div>
-            <div class="meta">Signed Fev Image</div>
+            <div class="meta">Demo Workflow Promotion</div>
             <a href="/patients">View Patient Records</a>
         </div>
     </body>
