@@ -29,7 +29,7 @@ The load test generated continuous requests against the Portal and Messaging ser
 
 **Screenshot 1 – HPA Scaling Validation**
 
-![HPA Scaling](images/task2-hpa-scaling.png)
+![HPA Scaling](images/task2-hpa-scaling.jpeg)
 
 The production Portal workload exceeded the configured CPU threshold and triggered autoscaling.
 
@@ -75,7 +75,8 @@ Kubecost was deployed to analyze workload resource consumption, efficiency, and 
 
 **Screenshot 2 – Kubecost Cluster Allocation**
 
-![Kubecost Cluster Allocation](images/task2-kubecost-cluster.png)
+![Kubecost Cluster Allocation](images/task2-kubecost-cluster-1.jpeg)
+![Kubecost Cluster Allocation](images/task2-kubecost-cluster-2.jpeg)
 
 Cluster-wide analysis reported:
 
@@ -102,7 +103,7 @@ This indicates that a significant portion of infrastructure resources remained u
 
 **Screenshot 3 – Kubecost Workload Allocation**
 
-![Kubecost Workload Allocation](images/task2-kubecost-workloads.png)
+![Kubecost Workload Allocation](images/task2-kubecost-workloads.jpeg)
 
 Analysis focused on the workloads managed by HPA:
 
