@@ -1,0 +1,22 @@
+---
+- name: Install Gateway API CRDs
+  shell: |
+    kubectl kustomize \
+    "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/standard?ref={{ gateway_api_version }}" \
+    | kubectl apply -f -
+
+- name: Install NGINX Gateway Fabric CRDs
+  shell: |
+    kubectl apply -f \
+    https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/{{ nginx_gateway_version }}/deploy/crds.yaml
+
+- name: Install NGINX Gateway Fabric
+  shell: |
+    kubectl apply -f \
+    https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/{{ nginx_gateway_version }}/deploy/nodeport/deploy.yaml
+
+- name: Wait for nginx gateway deployment
+  shell: |
+    kubectl rollout status deployment/nginx-gateway \
+    -n nginx-gateway \
+    --timeout=300s

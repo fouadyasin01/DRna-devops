@@ -1,0 +1,22 @@
+---
+- name: Prepare all nodes
+  hosts: all
+  become: true
+
+  roles:
+    - common
+    - ssh_hardening
+
+- name: Install K3s master
+  hosts: k3s_master
+  become: true
+
+  roles:
+    - k3s_master
+
+- name: Install K3s workers
+  hosts: k3s_workers
+  become: true
+
+  roles:
+    - k3s_worker
