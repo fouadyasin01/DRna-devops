@@ -4,25 +4,46 @@
 
 ## Executive Summary
 
-MediCare+ is a self-managed Kubernetes platform running on Azure and engineered to showcase modern Platform Engineering and DevOps practices.
+MediCare+ is a self-managed Kubernetes platform running on Azure and engineered to showcase modern Platform Engineering, DevOps, Site Reliability Engineering (SRE), and Cloud-Native operational practices.
+
+The platform hosts three interconnected microservices:
+
+* **Medicare Portal** – Primary healthcare application serving patient-related workflows and business operations.
+* **Messaging Service** – Event-driven service responsible for notifications and asynchronous communication.
+* **Alert Processor** – Custom operational service that enriches alerts, performs Redis-based deduplication, correlates logs from Loki, routes incidents to Slack and PagerDuty, and executes automated remediation workflows.
+
+The platform uses a MySQL StatefulSet architecture:
+
+* Development: Single MySQL Primary
+* Staging: Single MySQL Primary
+* Production: MySQL Primary + Replica
+
+the database traffic is optimized using read/write separation:
+
+* Write operations are directed to the Primary instance.
+* Read operations can be served by both the Primary and Replica instances.
 
 The platform implements:
 
-- Infrastructure as Code using Terraform and Ansible
-- GitOps delivery with Argo CD
-- Progressive Delivery with Argo Rollouts
-- Blue/Green deployments in Development
-- Canary deployments in Staging
-- Canary + Prometheus Analysis in Production
-- Automatic rollback protection
-- Supply-chain security with Trivy, SBOMs, Cosign and Kyverno
-- Vault + External Secrets Operator
-- Prometheus, Grafana and Loki observability stack
-- Slack and PagerDuty integrations
-- Automated remediation workflows
-- Horizontal Pod Autoscaling (HPA)
+* Infrastructure as Code using Terraform and Ansible
+* GitOps delivery with Argo CD
+* Progressive Delivery with Argo Rollouts
+* Blue/Green deployments in Development
+* Canary deployments in Staging
+* Canary + Prometheus Analysis in Production
+* Automatic rollback protection
+* Supply-chain security with Trivy, SBOMs, Cosign, and Kyverno
+* Vault + External Secrets Operator
+* Prometheus, Grafana, and Loki observability stack
+* Redis-based alert deduplication
+* Slack and PagerDuty integrations
+* Automated remediation workflows
+* Horizontal Pod Autoscaling (HPA)
+* Kubernetes Gateway API for ingress management
+* Namespace isolation, Network Policies, and Pod Security Standards
 
----
+This project was designed to simulate a real-world enterprise platform by combining infrastructure provisioning, application delivery, observability, security, and operational automation into a complete Dev → Staging → Production deployment workflow.
+
 
 #  Platform Architecture
 
