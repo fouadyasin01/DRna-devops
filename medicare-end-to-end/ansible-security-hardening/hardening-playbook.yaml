@@ -1,7 +1,0 @@
----
-- name: Apply Linux security hardening
-  hosts: all
-  become: true
-
-  roles:
-    - common
