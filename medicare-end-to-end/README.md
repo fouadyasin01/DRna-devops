@@ -87,11 +87,29 @@ Production promotions include approval gates, GitOps synchronization, Prometheus
 
 ---
 
-## Observability & Automated Remediation
+# Observability, SRE & Automated Operations
+
+The MediCare+ platform implements a complete observability ecosystem covering infrastructure monitoring, application performance monitoring, business metrics, autoscaling analysis, SLO monitoring, alert enrichment and automated remediation.
+
+The platform combines:
+
+- Prometheus metrics collection
+- Grafana dashboards and alerting
+- Loki centralized logging
+- Redis alert deduplication
+- Custom Alert Processor
+- Slack notifications
+- PagerDuty escalation
+- Automated Kubernetes remediation workflows
+
+---
+
+## Observability Architecture
 
 ![Observability Architecture](docs/images/observability-architecture.png)
 
-Prometheus, Grafana, Loki, PagerDuty, Slack and a custom Alert Processor provide end-to-end monitoring and automated remediation capabilities.
+The Alert Processor enriches Grafana alerts with contextual metadata and Loki logs before routing notifications or triggering remediation workflows.
+
 
 ---
 
@@ -240,26 +258,152 @@ Prometheus, Grafana, Loki, PagerDuty, Slack and a custom Alert Processor provide
 
 ---
 
-#  Observability
+# Observability
 
-## Monitoring
+## Monitoring Dashboards
 
-- Prometheus
-- Grafana Dashboards
-- HPA Monitoring
+The platform provides multiple Grafana dashboards targeting different operational domains.
 
-## Logging
+## Service Level Objectives (SLO)
 
-- Loki centralized logging
+The platform implements SRE-inspired Service Level Objectives and Error Budget monitoring.
 
-## Alerting
+### Availability SLO
 
-- Slack notifications
-- PagerDuty escalation
+Target:
 
-## Automated Remediation
+99.9% Availability
 
-Custom alert processor capable of enriching alerts and executing remediation workflows.
+### Latency SLO
+
+Target:
+
+95% of requests below 500ms
+
+### Metrics
+
+- Availability SLI
+- Availability Error Budget
+- Availability Burn Rate
+- Latency SLI (P95)
+- Latency Error Budget
+- Latency Burn Rate
+- Memory Saturation SLI
+
+![SLO Dashboard](docs/screenshots/slo-dashboard-1.jpeg)
+![SLO Dashboard](docs/screenshots/slo-dashboard-2.jpeg)
+
+## Horizontal Pod Autoscaling Dashboard
+
+Dedicated dashboard validating Kubernetes autoscaling behavior.
+
+### Metrics
+
+- CPU Utilization
+- Current Replicas
+- Desired Replicas
+- Scale-Up Events
+- Scale-Down Events
+
+![HPA Dashboard](docs/screenshots/hpa-dashboard.jpeg)
+
+
+## Infrastructure Dashboard
+
+Provides cluster-wide visibility into Kubernetes infrastructure health.
+
+### Metrics
+
+- Node Uptime
+- CPU Utilization
+- Memory Utilization
+- Disk Utilization
+- Network Throughput
+- Pod Restart Monitoring
+
+![Infrastructure Dashboard](docs/screenshots/infrastructure-dashboard-1.jpeg)
+![Infrastructure Dashboard](docs/screenshots/infrastructure-dashboard-2.jpeg)
+
+
+## Application Performance Dashboard
+
+Provides visibility into service performance and user-facing behavior.
+
+### Metrics
+
+- Request Rate
+- Error Rate
+- Service Latency
+- Database Query Throughput
+- Read vs Write Operations
+
+![Application Dashboard](docs/screenshots/application-dashboard.jpeg)
+
+## Business Insights Dashboard
+
+Tracks business-level platform KPIs.
+
+### Metrics
+
+- New Patients
+- Patient Records Viewed
+- Platform Activity
+- Messaging Activity
+
+![Business Dashboard](docs/screenshots/business-dashboard.jpeg)
+
+---
+
+# Alerting, Incident Management & Automated Remediation
+
+Beyond dashboard visualization, the platform implements a complete incident management workflow that transforms monitoring signals into actionable operational responses.
+
+Grafana Alerting continuously evaluates SLOs, infrastructure metrics, application performance indicators, and Kubernetes health signals.
+
+When an incident is detected:
+
+1. Grafana generates an alert
+2. Alert Processor receives the webhook
+3. Loki logs are retrieved and attached
+4. Redis performs alert deduplication
+5. Incident is enriched with metadata
+6. Alert is routed to Slack and PagerDuty
+7. Approved remediation runbooks can be executed automatically
+
+This enables rapid incident detection, contextual alerting, and automated recovery for predefined failure scenarios.
+
+## Alert Enrichment & Slack Notification
+
+The Alert Processor enriches incidents with operational context before routing them to responders.
+
+Enrichment includes:
+
+- Namespace
+- Environment
+- Severity
+- Alert fingerprint
+- Loki log excerpts
+- Incident summary
+- Runbook metadata
+
+The following example demonstrates a CrashLoopBackOff incident enriched with Loki logs and delivered to Slack.
+
+![Slack Alert Enrichment](docs/screenshots/alert-enrichment-slack-notification.jpeg)
+
+## Automated Runbook Execution
+
+For approved incident types, the platform can automatically trigger remediation workflows.
+
+Current automated remediation capabilities include:
+
+- Pod restart automation
+- Deployment restart workflows
+- Kubernetes recovery procedures
+
+The following example demonstrates a CrashLoopBackOff incident triggering an automated remediation runbook.
+
+![Automated Runbook Execution](docs/screenshots/automated-runbook-execution.jpeg)
+
 
 ---
 
