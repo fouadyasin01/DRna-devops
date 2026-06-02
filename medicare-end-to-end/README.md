@@ -35,10 +35,11 @@ The platform implements:
 * Supply-chain security with Trivy, SBOMs, Cosign, and Kyverno
 * Vault + External Secrets Operator
 * Prometheus, Grafana, and Loki observability stack
+* Horizontal Pod Autoscaling (HPA)
+* Kubecost cost allocation and cost governance
 * Redis-based alert deduplication
 * Slack and PagerDuty integrations
 * Automated remediation workflows
-* Horizontal Pod Autoscaling (HPA)
 * Kubernetes Gateway API for ingress management
 * Namespace isolation, Network Policies, and Pod Security Standards
 
@@ -283,15 +284,13 @@ All platform and application components are managed through Argo CD and continuo
 
 ### Argo CD Applications
 
-The platform currently manages 20 Argo CD applications across Development, Staging, and Production environments.
+The platform currently manages 21 Argo CD applications across Development, Staging, and Production environments.
 
 These applications include business services, data services, observability tooling, security controls, networking resources, and platform components.
 
 ![ArgoCD Applications](docs/screenshots/argocd-apps-1.png)
 
 ![ArgoCD Applications](docs/screenshots/argocd-apps-2.png)
-
-![ArgoCD Applications](docs/screenshots/argocd-apps-3.png)
 
 ---
 
@@ -370,6 +369,34 @@ Dedicated dashboard validating Kubernetes autoscaling behavior.
 
 ![HPA Dashboard](docs/screenshots/hpa-dashboard.jpeg)
 
+
+## Cost Optimization & Governance
+
+Kubecost was integrated with the observability platform to provide cost visibility across Kubernetes namespaces and workloads. This enables resource consumption analysis, capacity planning, and cost governance across application, platform, monitoring, and security components.
+
+### Namespace Cost Allocation
+
+The following view demonstrates cost allocation across Kubernetes namespaces, including Development, Staging, Production, monitoring, and platform services.
+
+![Kubecost Namespace Allocation](docs/screenshots/kubecost-namespace-allocation.jpeg)
+
+### Workload Cost Allocation
+
+The following views demonstrate workload-level cost allocation for business services, observability components, security tooling, and platform workloads.
+
+#### Workload Allocation (Part 1)
+
+![Kubecost Workload Allocation 1](docs/screenshots/kubecost-workload-allocation-1.jpeg)
+
+#### Workload Allocation (Part 2)
+
+![Kubecost Workload Allocation 2](docs/screenshots/kubecost-workload-allocation-2.jpeg)
+
+### Key Findings
+
+- Namespace-level cost allocation is available across Development, Staging, Production, monitoring, and platform environments.
+- Workload-level cost visibility is available for application, observability, security, and platform components.
+- Cost allocation data supports capacity planning, resource optimization, and future cost governance initiatives.
 
 ## Infrastructure Dashboard
 
