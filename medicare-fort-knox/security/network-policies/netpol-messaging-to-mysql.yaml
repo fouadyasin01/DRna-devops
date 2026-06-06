@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: allow-messaging-to-mysql
+  namespace: medicare-prod
+
+spec:
+  podSelector:
+    matchLabels:
+      app: mysql
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: medicare-messaging
+
+      ports:
+        - protocol: TCP
+          port: 3306

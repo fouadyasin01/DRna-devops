@@ -1,0 +1,269 @@
+name: security-gate
+
+concurrency:
+  group: security-gate
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - week-11
+    paths:
+      - 'medicare-fort-knox/alert-processor/**'
+      - 'medicare-fort-knox/medicare-portal/**'
+      - 'medicare-fort-knox/messaging-service/**'
+      - '.github/workflows/security-gate.yml'
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  security-gate:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    env:
+      SHORT_SHA: ""
+
+    steps:
+
+      #
+      # Checkout repository
+      #
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      #
+      # Setup Python
+      #
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      #
+      # Set short SHA
+      #
+
+      - name: Set short commit SHA
+        run: |
+          echo "SHORT_SHA=${GITHUB_SHA::8}" >> $GITHUB_ENV
+
+      #
+      # =========================
+      # ALERT PROCESSOR TESTS
+      # =========================
+      #
+
+      - name: Run alert-processor tests
+        run: |
+          cd medicare-fort-knox/alert-processor
+
+          python -m pip install --upgrade pip
+
+          pip install -r requirements.txt
+          pip install -r requirements-test.txt
+
+          pytest -v
+
+      #
+      # =========================
+      # MEDICARE PORTAL TESTS
+      # =========================
+      #
+
+      - name: Run medicare-portal tests
+        run: |
+          cd medicare-fort-knox/medicare-portal
+
+          python -m pip install --upgrade pip
+
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+          pytest -v
+
+      #
+      # =========================
+      # MESSAGING SERVICE TESTS
+      # =========================
+      #
+
+      - name: Run messaging-service tests
+        run: |
+          cd medicare-fort-knox/messaging-service
+
+          python -m pip install --upgrade pip
+
+          pip install -r requirements-dev.txt
+
+          pytest -v
+
+      #
+      # =========================
+      # BUILD ALERT PROCESSOR
+      # =========================
+      #
+
+      - name: Build alert-processor image
+        run: |
+          docker build \
+            -t alert-processor:${{ env.SHORT_SHA }} \
+            medicare-fort-knox/alert-processor
+
+      #
+      # =========================
+      # BUILD MEDICARE PORTAL
+      # =========================
+      #
+
+      - name: Build medicare-portal image
+        run: |
+          docker build \
+            -t medicare-portal:${{ env.SHORT_SHA }} \
+            medicare-fort-knox/medicare-portal
+
+      #
+      # =========================
+      # BUILD MESSAGING SERVICE
+      # =========================
+      #
+
+      - name: Build messaging-service image
+        run: |
+          docker build \
+            -t messaging-service:${{ env.SHORT_SHA }} \
+            -f medicare-fort-knox/messaging-service/docker/Dockerfile \
+            medicare-fort-knox/messaging-service
+
+      #
+      # Create security directories
+      #
+
+      - name: Create security directories
+        run: |
+          mkdir -p security/reports
+          mkdir -p security/sboms
+
+      #
+      # =========================
+      # ALERT PROCESSOR SBOM
+      # =========================
+      #
+
+      - name: Generate alert-processor SBOM
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: alert-processor:${{ env.SHORT_SHA }}
+          format: cyclonedx
+          output: security/sboms/sbom-alert-processor.json
+
+      #
+      # =========================
+      # MEDICARE PORTAL SBOM
+      # =========================
+      #
+
+      - name: Generate medicare-portal SBOM
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: medicare-portal:${{ env.SHORT_SHA }}
+          format: cyclonedx
+          output: security/sboms/sbom-medicare-portal.json
+
+      #
+      # =========================
+      # MESSAGING SERVICE SBOM
+      # =========================
+      #
+
+      - name: Generate messaging-service SBOM
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: messaging-service:${{ env.SHORT_SHA }}
+          format: cyclonedx
+          output: security/sboms/sbom-messaging-service.json
+
+      #
+      # =========================
+      # ALERT PROCESSOR SCAN
+      # =========================
+      #
+
+      - name: Scan alert-processor image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: alert-processor:${{ env.SHORT_SHA }}
+          format: table
+          output: security/reports/alert-processor-report.txt
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          scanners: vuln
+
+      #
+      # =========================
+      # MEDICARE PORTAL SCAN
+      # =========================
+      #
+
+      - name: Scan medicare-portal image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: medicare-portal:${{ env.SHORT_SHA }}
+          format: table
+          output: security/reports/medicare-portal-report.txt
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          scanners: vuln
+
+      #
+      # =========================
+      # MESSAGING SERVICE SCAN
+      # =========================
+      #
+
+      - name: Scan messaging-service image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: messaging-service:${{ env.SHORT_SHA }}
+          format: table
+          output: security/reports/messaging-service-report.txt
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          scanners: vuln
+
+      #
+      # Upload security reports
+      #
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: security/reports/
+
+      #
+      # Upload SBOMs
+      #
+
+      - name: Upload SBOMs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sboms
+          path: security/sboms/

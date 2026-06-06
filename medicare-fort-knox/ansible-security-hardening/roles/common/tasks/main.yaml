@@ -1,0 +1,81 @@
+---
+# ========================================
+# System Package Management
+# ========================================
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install security packages
+  apt:
+    name:
+      - curl
+      - ufw
+      - libpam-pwquality
+    state: present
+
+# ========================================
+# User Hardening
+# ========================================
+
+- name: Ensure devops user exists
+  user:
+    name: "{{ devops_user }}"
+    groups: sudo
+    append: yes
+    shell: /bin/bash
+    state: present
+
+# ========================================
+# SSH Hardening
+# ========================================
+
+- name: Disable SSH root login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PermitRootLogin"
+    line: "PermitRootLogin no"
+    backup: yes
+  notify: Restart SSH
+
+- name: Disable SSH password authentication
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PasswordAuthentication"
+    line: "PasswordAuthentication no"
+    backup: yes
+  notify: Restart SSH
+
+- name: Configure SSH listening port
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?Port"
+    line: "Port {{ ssh_port }}"
+    backup: yes
+  notify: Restart SSH
+
+# ========================================
+# Password Policy Hardening
+# ========================================
+
+- name: Enforce minimum password length
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: "^#?minlen"
+    line: "minlen = 12"
+
+# ========================================
+# Firewall Hardening
+# ========================================
+
+- name: Allow SSH through firewall
+  ufw:
+    rule: allow
+    port: "{{ ssh_port }}"
+    proto: tcp
+
+- name: Enable UFW firewall
+  ufw:
+    state: enabled
