@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  tag: dev-603f13f4
+  digest: sha256:4b3012147e14c1d95b7686ec1b7206bb86a68189b188e01a7ec3cba65a7bbc0a
+
+rollout:
+  enabled: true
+  strategy: canary
+
+  prometheusAnalysis:
+    enabled: true
+
+
+security:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  cpuUtilization: 60

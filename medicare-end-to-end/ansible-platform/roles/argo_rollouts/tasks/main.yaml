@@ -1,0 +1,17 @@
+---
+- name: Create argo-rollouts namespace
+  shell: |
+    kubectl create namespace {{ argo_rollouts_namespace }} \
+    --dry-run=client -o yaml | kubectl apply -f -
+
+- name: Install Argo Rollouts
+  shell: |
+    kubectl apply \
+    -n {{ argo_rollouts_namespace }} \
+    -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+
+- name: Wait for Argo Rollouts controller
+  shell: |
+    kubectl rollout status deployment/argo-rollouts \
+    -n {{ argo_rollouts_namespace }} \
+    --timeout=300s

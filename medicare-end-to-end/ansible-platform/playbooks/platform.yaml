@@ -1,0 +1,4 @@
+---
+- import_playbook: gateway.yaml
+- import_playbook: argocd.yaml
+- import_playbook: argo-rollouts.yaml

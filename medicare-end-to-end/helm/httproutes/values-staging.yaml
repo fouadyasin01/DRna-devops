@@ -1,0 +1,22 @@
+env: staging
+
+namespace: medicare-staging
+
+portal:
+  service: medicare-portal-staging
+  path: /staging/portal
+  rewrite: /
+
+messaging:
+  service: medicare-messaging-staging
+
+  metrics:
+    path: /staging/messages/metrics
+
+  messages:
+    path: /staging/messages
+    rewrite: /messages
+
+  api:
+    path: /staging/api/messages
+    rewrite: /api/messages

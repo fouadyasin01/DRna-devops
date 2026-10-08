@@ -1,0 +1,22 @@
+env: prod
+
+namespace: medicare-prod
+
+portal:
+  service: medicare-portal-prod
+  path: /prod/portal
+  rewrite: /
+
+messaging:
+  service: medicare-messaging-prod
+
+  metrics:
+    path: /prod/messages/metrics
+
+  messages:
+    path: /prod/messages
+    rewrite: /messages
+
+  api:
+    path: /prod/api/messages
+    rewrite: /api/messages

@@ -1,0 +1,24 @@
+replicaCount: 2
+
+image:
+  tag: "0980fbfd"
+
+rollout:
+  strategy: canary
+
+security:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  cpuUtilization: 60

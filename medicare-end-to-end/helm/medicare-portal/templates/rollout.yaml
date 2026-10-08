@@ -1,0 +1,120 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+
+metadata:
+  name: {{ include "medicare-portal.fullname" . }}
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+
+  strategy:
+    {{- if eq .Values.rollout.strategy "blueGreen" }}
+
+    blueGreen:
+      activeService: {{ include "medicare-portal.fullname" . }}
+      previewService: {{ include "medicare-portal.fullname" . }}-preview
+      autoPromotionEnabled: false
+
+    {{- else if eq .Values.rollout.strategy "canary" }}
+
+    canary:
+      steps:
+        - setWeight: 10
+
+        - pause:
+            duration: 30s
+
+        {{- if .Values.rollout.prometheusAnalysis.enabled }}
+        - analysis:
+            templates:
+              - templateName: medicare-portal-success-rate
+        {{- end }}
+
+        - setWeight: 50
+
+        - pause:
+            duration: 60s
+
+        {{- if .Values.rollout.prometheusAnalysis.enabled }}
+        - analysis:
+            templates:
+              - templateName: medicare-portal-success-rate
+        {{- end }}
+
+        - setWeight: 100
+
+    {{- end }}
+
+  selector:
+    matchLabels:
+      app: {{ include "medicare-portal.name" . }}
+
+  template:
+    metadata:
+      labels:
+        app: {{ include "medicare-portal.name" . }}
+
+    spec:
+      imagePullSecrets:
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
+
+      {{- if .Values.security.enabled }}
+      serviceAccountName: medicare-portal-sa
+
+      securityContext:
+        runAsNonRoot: true
+
+        seccompProfile:
+          type: RuntimeDefault
+      {{- end }}
+
+      containers:
+        - name: portal
+
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          {{- if .Values.security.enabled }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+
+            capabilities:
+              drop:
+                - ALL
+          {{- end }}
+
+          ports:
+            - containerPort: {{ .Values.container.port }}
+
+          envFrom:
+            - configMapRef:
+                name: medicare-config-portal
+
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: MYSQL_PASSWORD
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: {{ .Values.container.port }}
+
+            initialDelaySeconds: 2
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: {{ .Values.container.port }}
+
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

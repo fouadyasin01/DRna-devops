@@ -1,0 +1,7 @@
+---
+- name: Install NGINX Gateway Fabric
+  hosts: k3s_master
+  become: true
+
+  roles:
+    - nginx_gateway

@@ -1,0 +1,32 @@
+---
+- name: Create argocd namespace
+  shell: |
+    kubectl create namespace {{ argocd_namespace }} \
+    --dry-run=client -o yaml | kubectl apply -f -
+
+- name: Install ArgoCD
+  shell: |
+    kubectl apply \
+    -n {{ argocd_namespace }} \
+    --server-side \
+    -f https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml
+
+- name: Patch ArgoCD insecure mode
+  shell: |
+    kubectl patch deployment argocd-server \
+    -n {{ argocd_namespace }} \
+    --type='json' \
+    -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--insecure"}]'
+
+- name: Patch ArgoCD service to NodePort
+  shell: |
+    kubectl patch svc argocd-server \
+    -n {{ argocd_namespace }} \
+    --type=merge \
+    -p '{"spec":{"type":"NodePort"}}'
+
+- name: Wait for ArgoCD server
+  shell: |
+    kubectl rollout status deployment/argocd-server \
+    -n {{ argocd_namespace }} \
+    --timeout=300s

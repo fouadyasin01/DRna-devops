@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: alert-processor
+  namespace: monitoring
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+
+  selector:
+    matchLabels:
+      app: alert-processor
+
+  template:
+    metadata:
+      labels:
+        app: alert-processor
+
+    spec:
+
+      imagePullSecrets:
+        - name: ghcr-secret
+
+      containers:
+
+        - name: alert-processor
+
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          env:
+          - name: SLACK_WEBHOOK_URL
+            valueFrom:
+              secretKeyRef:
+                name: slack-webhook
+                key: webhook-url
+
+          ports:
+            - containerPort: 8000
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+
+        - name: redis
+
+          image: redis:7-alpine
+
+          ports:
+            - containerPort: 6379

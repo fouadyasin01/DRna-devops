@@ -1,0 +1,17 @@
+{{- if eq .Values.rollout.strategy "blueGreen" }}
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: {{ include "medicare-portal.fullname" . }}-preview
+
+spec:
+  selector:
+    app: {{ include "medicare-portal.name" . }}
+
+  ports:
+    - port: 80
+      targetPort: {{ .Values.container.port }}
+
+{{- end }}

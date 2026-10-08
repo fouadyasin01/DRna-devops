@@ -1,0 +1,22 @@
+replicaCount: 1
+
+image:
+  tag: dev-f0c1ddf7
+
+rollout:
+  strategy: blueGreen
+
+security:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 30m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+
+hpa:
+  enabled: false

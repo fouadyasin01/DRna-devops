@@ -1,0 +1,31 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/fouadyasin01/messaging-service
+  tag: "0980fbfd"     #  prod default
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+  targetPort: 8080
+
+config:
+  DB_HOST: mysql-write
+  DB_PORT: "3306"
+  MYSQL_DATABASE: medicare_db
+  MYSQL_USER: medicare
+
+secret:
+  name: medicare-secret
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+resources: {}
+
+
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  cpuUtilization: 70

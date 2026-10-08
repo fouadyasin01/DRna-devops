@@ -1,0 +1,6 @@
+gateway:
+  name: medicare-gateway
+  namespace: nginx-gateway
+
+
+

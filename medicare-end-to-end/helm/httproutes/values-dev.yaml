@@ -1,0 +1,24 @@
+env: dev
+
+namespace: medicare-dev
+
+
+portal:
+  service: medicare-portal-dev
+  path: /dev/portal
+  rewrite: /
+
+
+
+messaging:
+  service: medicare-messaging-dev
+  metrics:
+    path: /dev/messages/metrics
+
+  messages:
+    path: /dev/messages
+    rewrite: /messages
+
+  api:
+    path: /dev/api/messages
+    rewrite: /api/messages
