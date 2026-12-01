@@ -1,73 +1,77 @@
-# Derna DevOps - Fouad Yasin - Cohort 2026-02
+# Derna DevOps | Fouad Yasin | Cohort 2026-02
 
-This repository contains my weekly DevOps projects for the Derna DevOps mentorship program.
+**February – July 2026**
+
+This repository showcases my hands-on engineering work throughout the Derna DevOps mentorship program. Over the course of the program, I worked on progressively improving a monolithic application, introducing DevOps practices, automating workflows, and strengthening its infrastructure, security, and reliability.
+
+The experience followed a collaborative, real-world engineering workflow, combining technical implementation with teamwork, accountability, and continuous feedback.
 
 ## About Me
 
+I'm a DevOps and Cloud Engineer interested in cloud infrastructure, Kubernetes, automation, Platform Engineering, and Site Reliability Engineering.
+
 - **Name:** Fouad Yasin
 - **Cohort:** 2026-02
-- **LinkedIn:** 
-- **Start Date:** 2026-02-08
+- **Period:** February – July 2026
+- **LinkedIn:** [Fouad Yasin](https://www.linkedin.com/in/fouad-yasin-76a489270/)
 
-## Program Overview
+## My Work — Medicare+
 
-A 12-week intensive DevOps mentorship covering:
-- **Weeks 1-4:** Containers & Kubernetes
-- **Weeks 5-8:** CI/CD & GitOps
-- **Weeks 9-12:** Observability & SRE
+**Medicare+** was the central application developed and improved throughout the mentorship. Each week, we introduced new capabilities and progressively enhanced the application and its underlying infrastructure.
 
-## Weekly Projects
+My work covered areas including:
 
-### Month 1: Containers & Kubernetes
-- [ ] Week 1: Container Deployer
-- [ ] Week 2: Pod Debugger
-- [ ] Week 3: Observability Starter
-- [ ] Week 4: Incident Responder
+- Containerization and Kubernetes orchestration.
+- Infrastructure provisioning with Terraform.
+- CI/CD pipelines and GitOps.
+- Deployment automation and release strategies.
+- Observability, monitoring, and alerting.
+- Security, vulnerability scanning, and policy enforcement.
+- Incident response and reliability engineering.
 
-### Month 2: CI/CD & GitOps
-- [ ] Week 5: Pipeline Builder
-- [ ] Week 6: GitOps Practitioner
-- [ ] Week 7: Deployment Master
-- [ ] Week 8: Security Aware
+## Engineering Workflow & Collaboration
 
-### Month 3: Observability & SRE
-- [ ] Week 9: Metrics Master
-- [ ] Week 10: Alert Responder
-- [ ] Week 11: Chaos Engineer
-- [ ] Week 12: SRE Mindset
+The mentorship followed a structured weekly engineering cycle:
 
-## How to Submit Work
+- **Weekly Issues:** Assigned tasks and technical challenges tracked through GitHub Issues.
+- **Implementation:** Developing solutions, improving the application, and implementing new DevOps capabilities.
+- **Stand-up Meetings:** Regular progress updates, coordination, and discussion of blockers.
+- **Pull Requests:** Submitting changes for review, feedback, and integration.
+- **Weekly Demo Days:** Demonstrating implemented work, explaining technical decisions, and presenting results.
+- **Continuous Improvement:** Incorporating feedback and building on previous weeks' work.
 
-1. Create a feature branch: `git checkout -b week-[X]-[description]`
-2. Work on your weekly project
-3. Commit changes with clear messages
-4. Push to GitHub: `git push -u origin week-[X]-[description]`
-5. Open Pull Request using the PR template
-6. Attach evidence (screenshots, links, test results)
-7. Wait for AI assessment and mentor review
-8. Address feedback if needed
-9. Get approval and merge
-10. Receive your weekly badge!
+This approach provided practical experience with collaborative development, GitHub workflows, technical communication, and iterative engineering.
 
-## Badges Earned
 
-<!-- Badges will be added here as you earn them -->
+## Technical Focus
 
-## Resources
+- Cloud Infrastructure & Automation
+- Linux & Networking
+- Docker & Kubernetes
+- Terraform & Infrastructure as Code
+- CI/CD & GitOps
+- Observability & Monitoring
+- DevOps Security
+- Site Reliability Engineering
+- Platform Engineering
 
-- [DRNA DevOps Program Page](https://labs.iximiuz.com/trainings/drna-devops-cohort-1-47472f5f)
-- [Weekly Curriculum](https://labs.iximiuz.com/courses)
-- [Badge Catalog](https://drna-badges.djal.al/catalog/)
-- [Slack Community](https://drna-devops.slack.com)
 
-## Mentor
+## Mentorship
 
-**Djalal Harouni**
-- 25+ years DevOps experience
-- Container & Kubernetes expert
-- Author of container security book
-- Trained 100+ engineers
+The program was led by Mr Djalal Harouni, providing technical mentorship, weekly challenges, practical demonstrations, and continuous feedback throughout the learning journey.
+
+## Mentor — Djalal Harouni
+
+25+ years of DevOps experience
+
+Containerization and Kubernetes expert
+
+Author of a book on container security
+
+Has trained over 100 engineers
+
+His mentorship provided valuable technical guidance and practical insights into modern DevOps and cloud-native engineering.
 
 ---
 
-*This is a private repository for mentorship purposes. All work is my own unless otherwise noted.*
+*All implementations and project work in this repository are my own . This repository represents my hands-on engineering work and collaborative experience throughout the Derna DevOps program.*
