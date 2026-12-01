@@ -6,15 +6,6 @@ This repository showcases my hands-on engineering work throughout the Derna DevO
 
 The experience followed a collaborative, real-world engineering workflow, combining technical implementation with teamwork, accountability, and continuous feedback.
 
-## About Me
-
-I'm a DevOps and Cloud Engineer interested in cloud infrastructure, Kubernetes, automation, Platform Engineering, and Site Reliability Engineering.
-
-- **Name:** Fouad Yasin
-- **Cohort:** 2026-02
-- **Period:** February – July 2026
-- **LinkedIn:** [Fouad Yasin](https://www.linkedin.com/in/fouad-yasin-76a489270/)
-
 ## My Work — OpenEMR to Medicare+
 
 We started with **OpenEMR**, an existing monolithic healthcare application, and progressively evolved it into **Medicare+** throughout the mentorship. Each week, we introduced new DevOps capabilities and improved the application's infrastructure, deployment, security, and operations, with a focus on **HIPAA compliance** and healthcare data protection.
