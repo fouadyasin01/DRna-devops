@@ -15,19 +15,23 @@ I'm a DevOps and Cloud Engineer interested in cloud infrastructure, Kubernetes, 
 - **Period:** February – July 2026
 - **LinkedIn:** [Fouad Yasin](https://www.linkedin.com/in/fouad-yasin-76a489270/)
 
-## My Work — Medicare+
+## My Work — OpenEMR to Medicare+
 
-**Medicare+** was the central application developed and improved throughout the mentorship. Each week, we introduced new capabilities and progressively enhanced the application and its underlying infrastructure.
+We started with **OpenEMR**, an existing monolithic healthcare application, and progressively evolved it into **Medicare+** throughout the mentorship. Each week, we introduced new DevOps capabilities and improved the application's infrastructure, deployment, security, and operations, with a focus on **HIPAA compliance** and healthcare data protection.
 
-My work covered areas including:
+Our work covered:
 
 - Containerization and Kubernetes orchestration.
-- Infrastructure provisioning with Terraform.
+- Cloud infrastructure provisioning with Terraform.
 - CI/CD pipelines and GitOps.
-- Deployment automation and release strategies.
+- Deployment automation and progressive delivery.
 - Observability, monitoring, and alerting.
 - Security, vulnerability scanning, and policy enforcement.
+- Secrets management and protection of sensitive healthcare data.
+- HIPAA-aligned security and compliance practices.
 - Incident response and reliability engineering.
+
+The project demonstrated the progressive transformation of a traditional monolithic healthcare application into a cloud-native environment, with security, privacy, and regulatory considerations integrated throughout its lifecycle.
 
 ## Engineering Workflow & Collaboration
 
